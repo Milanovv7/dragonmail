@@ -217,18 +217,6 @@
       padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 12px);
     }
 
-    /* Hide Install PWA button reliably inside installed web apps across iOS, Android & Desktop */
-    @media (display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui) {
-      #drawer-install-pwa-btn {
-        display: none !important;
-      }
-    }
-
-    html.is-installed-pwa #drawer-install-pwa-btn,
-    html.ios-standalone #drawer-install-pwa-btn {
-      display: none !important;
-    }
-
     /* Progressive Blur Stack at Bottom of Screen */
     .progressive-blur-bottom {
       position: fixed;
@@ -879,44 +867,7 @@
         <!-- Populated dynamically -->
       </div>
 
-      <!-- Drawer Footer: PWA Install & Multi-Service Status -->
-      <div class="px-4 pt-3 border-t border-[var(--border-hairline)] space-y-2.5">
-        <button onclick="openInstallModal()" class="w-full py-2.5 px-3.5 rounded-2xl bg-[var(--bg-secondary)] border border-[var(--border-hairline)] flex items-center justify-between text-xs font-semibold tap-scale">
-          <span class="flex items-center gap-2">
-            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-            Install DragonMail PWA
-          </span>
-          <svg class="w-4 h-4 text-[var(--text-muted)]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
-          </svg>
-        </button>
-      </div>
-    </aside>
-
-    <!-- ========================================================= -->
-    <!-- ACCOUNTS & MULTI-PROVIDER MODAL                           -->
-    <!-- ========================================================= -->
-    <div id="account-overlay" onclick="closeAccountModal()" class="drawer-backdrop fixed inset-0 z-50 bg-black/40 backdrop-blur-[3px] opacity-0 pointer-events-none"></div>
-
-    <div id="account-modal" class="sheet-modal fixed inset-x-0 bottom-0 sm:inset-auto sm:top-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:w-full sm:max-w-md z-50 bg-[var(--bg-primary)] border-t sm:border border-[var(--border-hairline)] rounded-t-3xl sm:rounded-3xl shadow-2xl translate-y-full sm:translate-y-full sm:opacity-0 pointer-events-none max-h-[88vh] flex flex-col pb-safe">
-      <!-- Drag Handle on Mobile -->
-      <div class="w-10 h-1 rounded-full bg-zinc-400/40 mx-auto mt-3 mb-1 sm:hidden"></div>
-
-      <div class="px-5 py-3.5 flex items-center justify-between border-b border-[var(--border-hairline)]">
-        <div class="flex items-center gap-2.5">
-          <div class="w-7 h-7 rounded-lg bg-white border border-black/10 flex items-center justify-center">
-            <svg viewBox="0 0 512 512" class="w-5 h-5">
-              <rect x="96" y="148" width="320" height="216" rx="44" fill="none" stroke="#000000" stroke-width="38" stroke-linejoin="round"/>
-              <path d="M114 170 L256 270 L398 170" fill="none" stroke="#000000" stroke-width="38" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-          </div>
-          <h2 class="font-bold text-base">Accounts & Providers</h2>
-        </div>
-        <button onclick="closeAccountModal()" class="p-1.5 rounded-full bg-zinc-500/10 tap-scale">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
-      <!-- Drawer Footer: Theme Mode, Accounts & PWA Install -->
+      <!-- Drawer Footer: Theme Mode & Accounts -->
       <div class="px-4 pt-3 border-t border-[var(--border-hairline)] space-y-2">
         <div id="drawer-demo-banner" class="hidden p-2.5 rounded-2xl bg-amber-500/12 border border-amber-500/25 flex items-center justify-between gap-2">
           <div class="flex items-center gap-2 min-w-0">
@@ -934,19 +885,9 @@
           <button type="button" onclick="setThemePreference('dark')" data-theme-btn="dark" class="theme-mode-btn py-1.5 rounded-xl tap-scale transition-all">Dark</button>
         </div>
 
-        <button onclick="closeRightDrawer(); openAccountModal();" class="w-full py-2.5 px-3.5 rounded-2xl bg-[var(--bg-secondary)] border border-[var(--border-hairline)] flex items-center justify-between text-xs font-semibold tap-scale">
+        <button type="button" onclick="closeRightDrawer(); openAccountModal();" class="w-full py-2.5 px-3.5 rounded-2xl bg-[var(--bg-secondary)] border border-[var(--border-hairline)] flex items-center justify-between text-xs font-semibold tap-scale">
           <span>Manage Accounts</span>
           <span id="drawer-account-count" class="px-2 py-0.5 rounded-full bg-zinc-500/15 text-[10px]">0</span>
-        </button>
-
-        <button id="drawer-install-pwa-btn" onclick="openInstallModal()" class="w-full py-2.5 px-3.5 rounded-2xl bg-[var(--bg-secondary)] border border-[var(--border-hairline)] flex items-center justify-between text-xs font-semibold tap-scale">
-          <span class="flex items-center gap-2">
-            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-            Install DragonMail PWA
-          </span>
-          <svg class="w-4 h-4 text-[var(--text-muted)]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
-          </svg>
         </button>
       </div>
     </aside>
@@ -954,59 +895,76 @@
     <!-- ========================================================= -->
     <!-- ACCOUNTS & MULTI-PROVIDER MANAGEMENT MODAL                -->
     <!-- ========================================================= -->
-    <div id="account-overlay" onclick="closeAccountModal()" class="drawer-backdrop fixed inset-0 z-50 bg-black/40 backdrop-blur-[3px] opacity-0 pointer-events-none"></div>
+    <div id="account-overlay" onclick="closeAccountModal()" class="drawer-backdrop fixed inset-0 z-50 bg-black/45 backdrop-blur-[3px] opacity-0 pointer-events-none"></div>
 
-    <div id="account-modal" class="sheet-modal fixed inset-x-0 bottom-0 sm:inset-auto sm:top-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:w-full sm:max-w-md z-50 bg-[var(--bg-primary)] border-t sm:border border-[var(--border-hairline)] rounded-t-3xl sm:rounded-3xl shadow-2xl translate-y-full sm:translate-y-full sm:opacity-0 pointer-events-none max-h-[88vh] flex flex-col pb-safe">
+    <div id="account-modal" role="dialog" aria-modal="true" aria-labelledby="account-modal-title" class="sheet-modal fixed inset-x-0 bottom-0 sm:inset-auto sm:top-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:w-full sm:max-w-md z-50 bg-[var(--bg-primary)] border-t sm:border border-[var(--border-hairline)] rounded-t-3xl sm:rounded-3xl shadow-2xl translate-y-full sm:translate-y-full sm:opacity-0 pointer-events-none max-h-[88dvh] flex flex-col overflow-hidden">
       <!-- Drag Handle on Mobile -->
-      <div class="w-10 h-1 rounded-full bg-zinc-400/40 mx-auto mt-3 mb-1 sm:hidden"></div>
+      <div class="w-10 h-1 rounded-full bg-zinc-400/40 mx-auto mt-2.5 mb-1 sm:hidden shrink-0"></div>
 
-      <div class="px-5 py-3.5 flex items-center justify-between border-b border-[var(--border-hairline)]">
-        <div class="flex items-center gap-2.5">
-          <div class="w-7 h-7 rounded-lg bg-white border border-black/10 flex items-center justify-center">
+      <!-- Clean Sticky Header -->
+      <div class="px-5 py-3 flex items-center justify-between gap-2 border-b border-[var(--border-hairline)] shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-8 h-8 rounded-xl bg-white border border-black/10 flex items-center justify-center shrink-0">
             <svg viewBox="0 0 512 512" class="w-5 h-5">
               <rect x="96" y="148" width="320" height="216" rx="44" fill="none" stroke="#000000" stroke-width="38" stroke-linejoin="round"/>
               <path d="M114 170 L256 270 L398 170" fill="none" stroke="#000000" stroke-width="38" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
           </div>
-          <h2 class="font-bold text-base">Manage Accounts</h2>
+          <h2 id="account-modal-title" class="font-bold text-base tracking-tight truncate">Accounts & Providers</h2>
         </div>
-        <button onclick="closeAccountModal()" class="p-1.5 rounded-full bg-zinc-500/10 tap-scale">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="modal-header-exit-demo-btn" type="button" onclick="exitDemoAccount()" class="hidden px-3 py-1.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-300 font-bold text-xs tap-scale">
+            Exit Demo
+          </button>
+          <button type="button" onclick="closeAccountModal()" aria-label="Close Accounts" class="w-9 h-9 rounded-full bg-zinc-500/12 flex items-center justify-center text-[var(--text-primary)] tap-scale">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
       </div>
 
-      <div class="flex-1 overflow-y-auto no-scrollbar p-4 space-y-4">
-        <!-- Demo Mode Status Notice (Shown when Demo Account is active) -->
+      <!-- Theme Switcher Row -->
+      <div class="px-4 pt-3 pb-2 shrink-0">
+        <div class="p-1 rounded-2xl bg-[var(--bg-secondary)] border border-[var(--border-hairline)] grid grid-cols-3 gap-1 text-xs font-semibold">
+          <button type="button" onclick="setThemePreference('system')" data-theme-btn="system" class="theme-mode-btn py-1.5 rounded-xl tap-scale transition-all">System</button>
+          <button type="button" onclick="setThemePreference('light')" data-theme-btn="light" class="theme-mode-btn py-1.5 rounded-xl tap-scale transition-all">Light</button>
+          <button type="button" onclick="setThemePreference('dark')" data-theme-btn="dark" class="theme-mode-btn py-1.5 rounded-xl tap-scale transition-all">Dark</button>
+        </div>
+      </div>
+
+      <!-- Scrollable Body -->
+      <div class="flex-1 overflow-y-auto overscroll-contain px-4 pt-2 space-y-4" style="-webkit-overflow-scrolling: touch; padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 22px);">
+        <!-- Demo Mode Status Notice -->
         <div id="modal-demo-banner" class="hidden p-3.5 rounded-2xl bg-amber-500/12 border border-amber-500/25 flex items-center justify-between gap-3">
           <div class="min-w-0">
             <div class="text-xs font-bold text-amber-700 dark:text-amber-300">Demo Account Session</div>
-            <div class="text-[11px] text-amber-700/80 dark:text-amber-300/80">All demo emails & edits vanish when you exit.</div>
+            <div class="text-[11px] text-amber-700/80 dark:text-amber-300/80">All demo emails & changes vanish when you exit.</div>
           </div>
-          <button type="button" onclick="closeAccountModal(); exitDemoAccount();" class="px-3 py-1.5 rounded-xl bg-amber-500 text-white font-semibold text-xs shrink-0 tap-scale">
+          <button type="button" onclick="exitDemoAccount()" class="px-3 py-1.5 rounded-xl bg-amber-500 text-white font-semibold text-xs shrink-0 tap-scale">
             Exit Demo
           </button>
         </div>
 
-        <!-- Connected Accounts List with Sync Toggle & Sign Out -->
+        <!-- Connected Accounts List -->
         <div>
-          <div class="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)] px-1 mb-2">Signed-In Accounts</div>
-          <div id="connected-accounts-list" class="space-y-2">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)] px-1 mb-2">Mailboxes</div>
+          <div id="connected-accounts-list" class="space-y-2.5">
             <!-- Rendered dynamically -->
           </div>
         </div>
 
-        <!-- Add Another Account CTA -->
-        <div class="pt-1 space-y-2">
-          <button type="button" onclick="startAddAccountFlow()" class="w-full py-3 px-4 rounded-2xl bg-[var(--accent)] text-[var(--accent-fg)] font-semibold text-xs flex items-center justify-center gap-2 tap-scale shadow-xs">
+        <!-- Add Account & Sign Out Actions -->
+        <div class="pt-1 space-y-2.5">
+          <button type="button" onclick="startAddAccountFlow()" class="w-full py-3.5 px-4 rounded-2xl bg-[var(--accent)] text-[var(--accent-fg)] font-semibold text-xs flex items-center justify-center gap-2 tap-scale shadow-xs">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
             </svg>
             <span>Add Another Email Account</span>
           </button>
 
-          <button type="button" onclick="signOutAllAccounts()" class="w-full py-2.5 px-4 rounded-2xl bg-rose-500/10 text-rose-600 dark:text-rose-400 font-semibold text-xs tap-scale">
+          <button id="modal-signout-all-btn" type="button" onclick="signOutAllAccounts()" class="w-full py-3 px-4 rounded-2xl bg-rose-500/12 text-rose-600 dark:text-rose-400 font-semibold text-xs tap-scale">
             Sign Out of All Accounts
           </button>
         </div>
@@ -1092,43 +1050,6 @@
           </button>
         </div>
         <span class="text-[11px] text-[var(--text-muted)]">Auto-draft enabled</span>
-      </div>
-    </div>
-
-    <!-- ========================================================= -->
-    <!-- PWA INSTALL MODAL                                         -->
-    <!-- ========================================================= -->
-    <div id="install-overlay" onclick="closeInstallModal()" class="drawer-backdrop fixed inset-0 z-50 bg-black/40 backdrop-blur-[3px] opacity-0 pointer-events-none"></div>
-
-    <div id="install-modal" class="sheet-modal fixed inset-x-4 bottom-6 sm:inset-auto sm:top-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 sm:w-full sm:max-w-sm z-50 bg-[var(--bg-primary)] border border-[var(--border-hairline)] rounded-3xl p-6 shadow-2xl translate-y-[120%] sm:translate-y-0 sm:scale-95 sm:opacity-0 pointer-events-none">
-      <div class="flex flex-col items-center text-center">
-        <!-- App Icon Preview -->
-        <div class="w-20 h-20 rounded-[22px] bg-white border border-black/10 shadow-lg flex items-center justify-center mb-4">
-          <svg viewBox="0 0 512 512" class="w-14 h-14">
-            <rect x="96" y="148" width="320" height="216" rx="44" fill="none" stroke="#000000" stroke-width="34" stroke-linejoin="round"/>
-            <path d="M114 170 L256 270 L398 170" fill="none" stroke="#000000" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-        </div>
-        <h3 class="text-lg font-bold tracking-tight">Install DragonMail</h3>
-        <p class="text-xs text-[var(--text-secondary)] mt-1.5 leading-relaxed">
-          Add DragonMail to your home screen for instant full-screen access, offline caching, and native app fluidity.
-        </p>
-
-        <div id="pwa-install-instructions" class="w-full mt-4 p-3.5 rounded-2xl bg-[var(--bg-secondary)] border border-[var(--border-hairline)] text-left text-xs space-y-2 text-[var(--text-secondary)]">
-          <div class="flex items-center gap-2.5">
-            <span class="w-5 h-5 rounded-full bg-[var(--accent)] text-[var(--accent-fg)] text-[10px] font-bold flex items-center justify-center shrink-0">1</span>
-            <span>Tap your browser's <strong>Share</strong> or <strong>Menu (⋮)</strong> button.</span>
-          </div>
-          <div class="flex items-center gap-2.5">
-            <span class="w-5 h-5 rounded-full bg-[var(--accent)] text-[var(--accent-fg)] text-[10px] font-bold flex items-center justify-center shrink-0">2</span>
-            <span>Select <strong>"Add to Home Screen"</strong> or <strong>"Install App"</strong>.</span>
-          </div>
-        </div>
-
-        <div class="w-full flex gap-2 mt-5">
-          <button onclick="closeInstallModal()" class="flex-1 py-2.5 rounded-full bg-zinc-500/10 font-semibold text-xs tap-scale">Close</button>
-          <button id="native-install-trigger" onclick="triggerNativeInstall()" class="hidden flex-1 py-2.5 rounded-full bg-[var(--accent)] text-[var(--accent-fg)] font-semibold text-xs tap-scale">Install Now</button>
-        </div>
       </div>
     </div>
 
@@ -1238,17 +1159,6 @@
         document.body.classList.toggle('is-installed-pwa', installed);
         document.body.classList.toggle('ios-standalone', isIOSStandalone);
       }
-
-      const drawerInstallBtn = document.getElementById('drawer-install-pwa-btn');
-      if (drawerInstallBtn) {
-        if (installed) {
-          drawerInstallBtn.classList.add('hidden');
-          drawerInstallBtn.style.setProperty('display', 'none', 'important');
-        } else {
-          drawerInstallBtn.classList.remove('hidden');
-          drawerInstallBtn.style.removeProperty('display');
-        }
-      }
     }
 
     window.addEventListener('appinstalled', () => {
@@ -1263,17 +1173,6 @@
         mq.addEventListener('change', syncPlatformAndInstallState);
       }
     });
-
-    function triggerNativeInstall() {
-      if (deferredInstallPrompt) {
-        deferredInstallPrompt.prompt();
-        deferredInstallPrompt.userChoice.then(() => {
-          deferredInstallPrompt = null;
-          closeInstallModal();
-        });
-      }
-    }
-
     // =========================================================================
     // 2. APPLICATION STATE, PERSISTENCE & PROVIDER PRESETS (No Fake Accounts)
     // =========================================================================
@@ -1981,10 +1880,10 @@
     let selectedAuthProvider = 'Gmail';
 
     function startAddAccountFlow() {
+      const hadDemo = state.isDemoMode;
       closeAccountModal();
       closeRightDrawer();
-      if (state.isDemoMode) {
-        // Exit demo cleanly before adding a real account
+      if (hadDemo) {
         state.isDemoMode = false;
         state.accounts = [];
         state.emails = [];
@@ -2772,9 +2671,19 @@
 
     function openAccountModal() {
       const modalDemoBanner = document.getElementById('modal-demo-banner');
+      const headerExitDemoBtn = document.getElementById('modal-header-exit-demo-btn');
+      const signOutAllBtn = document.getElementById('modal-signout-all-btn');
+
       if (modalDemoBanner) {
         modalDemoBanner.classList.toggle('hidden', !state.isDemoMode);
       }
+      if (headerExitDemoBtn) {
+        headerExitDemoBtn.classList.toggle('hidden', !state.isDemoMode);
+      }
+      if (signOutAllBtn) {
+        signOutAllBtn.textContent = state.isDemoMode ? 'Exit Demo & Return to Sign In' : 'Sign Out of All Accounts';
+      }
+
       renderConnectedAccounts();
       const overlay = document.getElementById('account-overlay');
       const modal = document.getElementById('account-modal');
@@ -2794,38 +2703,39 @@
     function renderConnectedAccounts() {
       const container = document.getElementById('connected-accounts-list');
       const allActive = state.selectedAccountId === 'all';
+      const totalUnread = state.emails.filter((m) => m.folder === 'inbox' && m.unread).length;
 
-      let html = '';
-
-      if (state.accounts.length > 1) {
-        html += `
-          <button onclick="selectAccount('all')" class="w-full p-3 rounded-2xl flex items-center justify-between border transition-all tap-scale ${allActive ? 'border-[var(--accent)] bg-[var(--bg-secondary)]' : 'border-[var(--border-hairline)]'}">
-            <div class="flex items-center gap-3">
-              <div class="w-9 h-9 rounded-full bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 flex items-center justify-center font-bold text-xs">ALL</div>
-              <div class="text-left">
-                <div class="text-xs font-bold">Unified Inbox</div>
-                <div class="text-[11px] text-[var(--text-muted)]">All ${state.accounts.length} signed-in accounts</div>
-              </div>
+      let html = `
+        <button type="button" onclick="selectAccount('all')" class="w-full p-3.5 rounded-2xl flex items-center justify-between border transition-all tap-scale ${allActive ? 'border-[var(--accent)] bg-[var(--bg-secondary)]' : 'border-[var(--border-hairline)]'}">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-full bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 flex items-center justify-center font-bold text-xs shrink-0">ALL</div>
+            <div class="text-left min-w-0">
+              <div class="text-xs font-bold truncate">All Inboxes</div>
+              <div class="text-[11px] text-[var(--text-muted)] truncate">${state.accounts.length} connected ${state.accounts.length === 1 ? 'account' : 'accounts'}</div>
             </div>
-            ${allActive ? `<span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>` : ''}
-          </button>
-        `;
-      }
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            ${totalUnread > 0 ? `<span class="px-2 py-0.5 rounded-full bg-zinc-500/15 text-[10px] font-bold">${totalUnread}</span>` : ''}
+            ${allActive ? `<span class="w-5 h-5 rounded-full bg-[var(--accent)] text-[var(--accent-fg)] flex items-center justify-center"><svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg></span>` : ''}
+          </div>
+        </button>
+      `;
 
       state.accounts.forEach((acc) => {
         const active = state.selectedAccountId === acc.id;
         const pStyle = PROVIDER_STYLES[acc.provider] || PROVIDER_STYLES['Custom IMAP'];
         const unread = state.emails.filter((m) => m.accountId === acc.id && m.folder === 'inbox' && m.unread).length;
+        const syncOn = acc.syncEnabled !== false;
 
         html += `
-          <div class="p-3 rounded-2xl border transition-all ${active ? 'border-[var(--accent)] bg-[var(--bg-secondary)]' : 'border-[var(--border-hairline)]'}">
-            <div class="flex items-center justify-between gap-2">
+          <div class="p-3.5 rounded-2xl border transition-all ${active ? 'border-[var(--accent)] bg-[var(--bg-secondary)]' : 'border-[var(--border-hairline)]'}">
+            <div class="flex items-center justify-between gap-2.5">
               <button type="button" onclick="selectAccount('${acc.id}')" class="flex-1 flex items-center gap-3 min-w-0 text-left tap-scale">
-                <div class="w-9 h-9 rounded-full ${acc.color} flex items-center justify-center font-bold text-xs shrink-0">${acc.initials}</div>
-                <div class="min-w-0">
+                <div class="w-10 h-10 rounded-full ${acc.color} flex items-center justify-center font-bold text-xs shrink-0">${acc.initials}</div>
+                <div class="min-w-0 flex-1">
                   <div class="flex items-center gap-1.5">
                     <span class="text-xs font-bold truncate">${escapeHtml(acc.name)}</span>
-                    <span class="px-1.5 py-0.2 rounded text-[9px] font-bold shrink-0 ${pStyle.bg} ${pStyle.text}">${acc.provider}</span>
+                    <span class="px-1.5 py-0.5 rounded text-[9px] font-bold shrink-0 ${pStyle.bg} ${pStyle.text}">${acc.provider}</span>
                   </div>
                   <div class="text-[11px] text-[var(--text-muted)] truncate">${escapeHtml(acc.email)}</div>
                 </div>
@@ -2833,18 +2743,19 @@
 
               <div class="flex items-center gap-1.5 shrink-0">
                 ${unread > 0 ? `<span class="px-2 py-0.5 rounded-full bg-zinc-500/15 text-[10px] font-bold">${unread}</span>` : ''}
-                <button type="button" onclick="removeAccount('${acc.id}')" title="Sign out of account" class="p-2 rounded-full bg-rose-500/10 text-rose-600 dark:text-rose-400 tap-scale">
+                ${active ? `<span class="w-5 h-5 rounded-full bg-[var(--accent)] text-[var(--accent-fg)] flex items-center justify-center"><svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg></span>` : ''}
+                <button type="button" onclick="event.stopPropagation(); removeAccount('${acc.id}')" title="Remove account" class="w-8 h-8 rounded-full bg-rose-500/12 text-rose-600 dark:text-rose-400 flex items-center justify-center tap-scale">
                   <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
                   </svg>
                 </button>
               </div>
             </div>
 
             <div class="mt-2.5 pt-2 border-t border-[var(--border-hairline)] flex items-center justify-between text-[11px] text-[var(--text-secondary)]">
-              <span class="truncate">${escapeHtml(acc.imapHost || 'SSL/TLS')} • ${acc.syncEnabled !== false ? 'Push Sync Active' : 'Sync Paused'}</span>
-              <button type="button" onclick="toggleAccountSync('${acc.id}')" class="px-2.5 py-0.5 rounded-full font-semibold text-[10px] tap-scale ${acc.syncEnabled !== false ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-zinc-500/15 text-[var(--text-muted)]'}">
-                ${acc.syncEnabled !== false ? 'On' : 'Paused'}
+              <span class="truncate">${escapeHtml(acc.imapHost || 'SSL/TLS')} • ${syncOn ? 'Push Sync Active' : 'Sync Paused'}</span>
+              <button type="button" onclick="event.stopPropagation(); toggleAccountSync('${acc.id}')" class="px-2.5 py-1 rounded-full font-semibold text-[10px] tap-scale ${syncOn ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-zinc-500/15 text-[var(--text-muted)]'}">
+                ${syncOn ? 'Sync On' : 'Sync Paused'}
               </button>
             </div>
           </div>
@@ -2913,193 +2824,8 @@
     }
 
     // =========================================================================
-    // 7. COMPOSE EMAIL MODAL & DRAFT / SEND LOGIC
+    // 8. SYSTEM THEME LISTENER, SYNC & TOASTS
     // =========================================================================
-    function openCompose(prefill = null) {
-      if (state.accounts.length === 0) {
-        openAuthScreen(false);
-        return;
-      }
-
-      const fromSelect = document.getElementById('compose-from');
-      fromSelect.innerHTML = state.accounts
-        .map((acc) => `<option value="${acc.id}">${escapeHtml(acc.name)} &lt;${escapeHtml(acc.email)}&gt; (${acc.provider})</option>`)
-        .join('');
-
-      if (prefill && prefill.accountId) {
-        fromSelect.value = prefill.accountId;
-      } else if (state.selectedAccountId !== 'all') {
-        fromSelect.value = state.selectedAccountId;
-      }
-
-      document.getElementById('compose-title').textContent = prefill ? 'Reply' : 'New Message';
-      document.getElementById('compose-to').value = (prefill && prefill.to) || '';
-      document.getElementById('compose-cc').value = '';
-      document.getElementById('compose-cc-row').classList.add('hidden');
-      document.getElementById('compose-subject').value = (prefill && prefill.subject) || '';
-      document.getElementById('compose-body').innerHTML = (prefill && prefill.body) || '';
-      state.composeDraftAttachments = [];
-      renderComposeAttachments();
-
-      const overlay = document.getElementById('compose-overlay');
-      const modal = document.getElementById('compose-modal');
-      overlay.classList.remove('opacity-0', 'pointer-events-none');
-      modal.classList.remove('translate-y-full', 'pointer-events-none');
-
-      setTimeout(() => {
-        if (prefill && prefill.to) {
-          document.getElementById('compose-body').focus();
-        } else {
-          document.getElementById('compose-to').focus();
-        }
-      }, 220);
-    }
-
-    function closeCompose(saveDraft = false) {
-      const to = document.getElementById('compose-to').value.trim();
-      const subject = document.getElementById('compose-subject').value.trim();
-      const bodyText = document.getElementById('compose-body').innerText.trim();
-
-      if (saveDraft && (to || subject || bodyText)) {
-        const accountId = document.getElementById('compose-from').value || state.accounts[0].id;
-        state.emails.unshift({
-          id: 'draft-' + Date.now(),
-          accountId,
-          folder: 'drafts',
-          label: 'Primary',
-          sender: 'Draft',
-          senderEmail: to || '(No recipient)',
-          avatarBg: 'bg-amber-600 text-white',
-          initials: 'DR',
-          subject: subject || '(No subject)',
-          snippet: bodyText || 'Empty draft',
-          time: 'Draft',
-          timestamp: Date.now(),
-          unread: false,
-          starred: false,
-          attachments: [...state.composeDraftAttachments],
-          thread: [
-            {
-              id: 't-draft-' + Date.now(),
-              sender: 'Draft',
-              email: to || 'draft@dragonmail.app',
-              time: 'Saved just now',
-              body: document.getElementById('compose-body').innerHTML || '<p></p>'
-            }
-          ]
-        });
-        renderAll();
-        showToast('Draft saved');
-      }
-
-      const overlay = document.getElementById('compose-overlay');
-      const modal = document.getElementById('compose-modal');
-      overlay.classList.add('opacity-0', 'pointer-events-none');
-      modal.classList.add('translate-y-full', 'pointer-events-none');
-    }
-
-    function toggleCcBcc() {
-      document.getElementById('compose-cc-row').classList.toggle('hidden');
-    }
-
-    function formatDoc(cmd) {
-      document.execCommand(cmd, false, null);
-      document.getElementById('compose-body').focus();
-    }
-
-    function addSimulatedAttachment() {
-      const samples = [
-        { name: 'Design-Spec-2026.pdf', size: '2.1 MB' },
-        { name: 'Invoice-1042.pdf', size: '640 KB' },
-        { name: 'Deck-Overview.key', size: '9.4 MB' }
-      ];
-      const pick = samples[state.composeDraftAttachments.length % samples.length];
-      state.composeDraftAttachments.push(pick);
-      renderComposeAttachments();
-    }
-
-    function removeComposeAttachment(idx) {
-      state.composeDraftAttachments.splice(idx, 1);
-      renderComposeAttachments();
-    }
-
-    function renderComposeAttachments() {
-      const container = document.getElementById('compose-attachments');
-      container.innerHTML = state.composeDraftAttachments
-        .map((att, idx) => `
-          <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[var(--bg-secondary)] border border-[var(--border-hairline)] text-xs">
-            <span class="font-medium">${escapeHtml(att.name)}</span>
-            <span class="text-[10px] text-[var(--text-muted)]">${att.size}</span>
-            <button type="button" onclick="removeComposeAttachment(${idx})" class="text-[var(--text-muted)] font-bold ml-1">×</button>
-          </div>
-        `)
-        .join('');
-    }
-
-    function sendComposedEmail() {
-      const to = document.getElementById('compose-to').value.trim();
-      const subject = document.getElementById('compose-subject').value.trim() || '(No subject)';
-      const bodyHtml = document.getElementById('compose-body').innerHTML.trim() || '<p>Sent from DragonMail</p>';
-      const bodyText = document.getElementById('compose-body').innerText.trim() || 'Sent from DragonMail';
-      const accountId = document.getElementById('compose-from').value || state.accounts[0].id;
-      const senderAcc = state.accounts.find((a) => a.id === accountId) || state.accounts[0];
-
-      if (!to) {
-        showToast('Please enter a recipient email');
-        document.getElementById('compose-to').focus();
-        return;
-      }
-
-      state.emails.unshift({
-        id: 'sent-' + Date.now(),
-        accountId,
-        folder: 'sent',
-        label: 'Primary',
-        sender: `To: ${to}`,
-        senderEmail: to,
-        avatarBg: senderAcc.color,
-        initials: to.slice(0, 2).toUpperCase(),
-        subject,
-        snippet: bodyText,
-        time: 'Just now',
-        timestamp: Date.now(),
-        unread: false,
-        starred: false,
-        attachments: [...state.composeDraftAttachments],
-        thread: [
-          {
-            id: 't-sent-' + Date.now(),
-            sender: senderAcc.name,
-            email: senderAcc.email,
-            time: 'Just now',
-            body: bodyHtml
-          }
-        ]
-      });
-
-      closeCompose(false);
-      renderAll();
-      showToast(`Sent via ${senderAcc.provider}`);
-    }
-
-    // =========================================================================
-    // 8. INSTALL MODAL, SYSTEM THEME LISTENER, SYNC & TOASTS
-    // =========================================================================
-    function openInstallModal() {
-      closeRightDrawer();
-      const overlay = document.getElementById('install-overlay');
-      const modal = document.getElementById('install-modal');
-      overlay.classList.remove('opacity-0', 'pointer-events-none');
-      modal.classList.remove('translate-y-[120%]', 'sm:scale-95', 'sm:opacity-0', 'pointer-events-none');
-    }
-
-    function closeInstallModal() {
-      const overlay = document.getElementById('install-overlay');
-      const modal = document.getElementById('install-modal');
-      overlay.classList.add('opacity-0', 'pointer-events-none');
-      modal.classList.add('translate-y-[120%]', 'sm:scale-95', 'sm:opacity-0', 'pointer-events-none');
-    }
-
     const systemDarkMediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
 
     function applyEffectiveTheme() {
@@ -3260,10 +2986,13 @@
         }, { passive: false });
       });
 
-      // 3. Block double-tap zoom everywhere EXCEPT inside email content
+      // 3. Block double-tap zoom everywhere EXCEPT inside email content & interactive buttons
       let lastGlobalTapTime = 0;
       document.addEventListener('touchend', (e) => {
         if (isInsideEmailBody(e.target)) return;
+        if (e.target && typeof e.target.closest === 'function' && e.target.closest('button, a, input, select, label')) {
+          return;
+        }
         const now = Date.now();
         if (now - lastGlobalTapTime < 300) {
           e.preventDefault();
@@ -3367,6 +3096,164 @@
         }
       }, { passive: false });
     })();
+
+    // =========================================================================
+    // 10. COMPOSE EMAIL MODAL, FORMATTING & SENDING
+    // =========================================================================
+    function openCompose(prefill = {}) {
+      const fromSelect = document.getElementById('compose-from');
+      if (fromSelect) {
+        fromSelect.innerHTML = state.accounts
+          .map((acc) => `<option value="${acc.id}" ${acc.id === (prefill.accountId || state.selectedAccountId) ? 'selected' : ''}>${escapeHtml(acc.name)} &lt;${escapeHtml(acc.email)}&gt; (${escapeHtml(acc.provider)})</option>`)
+          .join('');
+      }
+
+      document.getElementById('compose-to').value = prefill.to || '';
+      document.getElementById('compose-cc').value = prefill.cc || '';
+      document.getElementById('compose-subject').value = prefill.subject || '';
+      document.getElementById('compose-body').innerHTML = prefill.body || '';
+      document.getElementById('compose-title').textContent = prefill.subject ? 'Reply / Forward' : 'New Message';
+
+      state.composeDraftAttachments = [];
+      renderComposeAttachments();
+
+      const overlay = document.getElementById('compose-overlay');
+      const modal = document.getElementById('compose-modal');
+      overlay.classList.remove('opacity-0', 'pointer-events-none');
+      modal.classList.remove('translate-y-full', 'pointer-events-none');
+    }
+
+    function closeCompose(saveAsDraft = false) {
+      const to = document.getElementById('compose-to').value.trim();
+      const subject = document.getElementById('compose-subject').value.trim();
+      const bodyHtml = document.getElementById('compose-body').innerHTML.trim();
+      const bodyText = document.getElementById('compose-body').innerText.trim();
+
+      if (saveAsDraft && (to || subject || bodyText) && state.accounts.length > 0) {
+        const fromId = document.getElementById('compose-from').value || state.accounts[0].id;
+        const fromAcc = state.accounts.find((a) => a.id === fromId) || state.accounts[0];
+        state.emails.unshift({
+          id: 'draft-' + Date.now(),
+          accountId: fromAcc.id,
+          folder: 'drafts',
+          label: 'Primary',
+          sender: 'Draft',
+          senderEmail: to || fromAcc.email,
+          avatarBg: 'bg-amber-600 text-white',
+          initials: 'DR',
+          subject: subject || '(No subject)',
+          snippet: bodyText || 'Draft message...',
+          time: 'Draft',
+          timestamp: Date.now(),
+          unread: false,
+          starred: false,
+          attachments: [...state.composeDraftAttachments],
+          thread: [
+            {
+              id: 't-draft-' + Date.now(),
+              sender: 'Draft',
+              email: fromAcc.email,
+              time: 'Just now',
+              body: bodyHtml || '<p>(Empty draft)</p>'
+            }
+          ]
+        });
+        renderAll();
+        showToast('Saved to Drafts');
+      }
+
+      const overlay = document.getElementById('compose-overlay');
+      const modal = document.getElementById('compose-modal');
+      overlay.classList.add('opacity-0', 'pointer-events-none');
+      modal.classList.add('translate-y-full', 'pointer-events-none');
+    }
+
+    function toggleCcBcc() {
+      document.getElementById('compose-cc-row').classList.toggle('hidden');
+    }
+
+    function formatDoc(cmd) {
+      document.execCommand(cmd, false, null);
+      document.getElementById('compose-body').focus();
+    }
+
+    function addSimulatedAttachment() {
+      const samples = [
+        { name: 'Project-Brief.pdf', size: '1.2 MB' },
+        { name: 'Design-Assets.zip', size: '4.8 MB' },
+        { name: 'Invoice-2026.pdf', size: '340 KB' },
+        { name: 'Notes-Summary.docx', size: '215 KB' }
+      ];
+      const next = samples[state.composeDraftAttachments.length % samples.length];
+      state.composeDraftAttachments.push(next);
+      renderComposeAttachments();
+    }
+
+    function removeDraftAttachment(idx) {
+      state.composeDraftAttachments.splice(idx, 1);
+      renderComposeAttachments();
+    }
+
+    function renderComposeAttachments() {
+      const wrap = document.getElementById('compose-attachments');
+      if (!wrap) return;
+      wrap.innerHTML = state.composeDraftAttachments
+        .map((att, idx) => `
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-[var(--bg-secondary)] border border-[var(--border-hairline)] text-xs">
+            <span class="font-medium">${escapeHtml(att.name)}</span>
+            <span class="text-[10px] text-[var(--text-muted)]">(${att.size})</span>
+            <button type="button" onclick="removeDraftAttachment(${idx})" class="text-[var(--text-muted)] font-bold ml-1 tap-scale">×</button>
+          </span>
+        `)
+        .join('');
+    }
+
+    function sendComposedEmail() {
+      const to = document.getElementById('compose-to').value.trim();
+      const subject = document.getElementById('compose-subject').value.trim() || '(No subject)';
+      const bodyHtml = document.getElementById('compose-body').innerHTML.trim() || '<p></p>';
+      const bodyText = document.getElementById('compose-body').innerText.trim() || 'Sent via DragonMail';
+
+      if (!to) {
+        showToast('Please enter a recipient email');
+        document.getElementById('compose-to').focus();
+        return;
+      }
+
+      const fromId = document.getElementById('compose-from').value || state.accounts[0].id;
+      const fromAcc = state.accounts.find((a) => a.id === fromId) || state.accounts[0];
+
+      state.emails.unshift({
+        id: 'sent-' + Date.now(),
+        accountId: fromAcc.id,
+        folder: 'sent',
+        label: 'Primary',
+        sender: `To: ${to}`,
+        senderEmail: to,
+        avatarBg: fromAcc.color || 'bg-zinc-900 text-white',
+        initials: to.slice(0, 2).toUpperCase(),
+        subject,
+        snippet: bodyText,
+        time: 'Just now',
+        timestamp: Date.now(),
+        unread: false,
+        starred: false,
+        attachments: [...state.composeDraftAttachments],
+        thread: [
+          {
+            id: 't-sent-' + Date.now(),
+            sender: fromAcc.name,
+            email: fromAcc.email,
+            time: 'Just now',
+            body: bodyHtml
+          }
+        ]
+      });
+
+      closeCompose(false);
+      renderAll();
+      showToast(`Sent via ${fromAcc.provider}`);
+    }
 
     // Initialize Application
     window.addEventListener('DOMContentLoaded', () => {

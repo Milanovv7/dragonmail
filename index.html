@@ -135,66 +135,9 @@
     #detail-scroll,
     #detail-body-zoom-area {
       touch-action: pan-x pan-y pinch-zoom;
-      -webkit-user-select: text;
-      user-select: text;
     }
 
-    #detail-body-zoom-area {
-      transform-origin: 0 0;
-      will-change: transform;
-      transition: transform 0.2s var(--spring-easing);
-    }
-
-    #detail-body-zoom-area.is-pinching {
-      transition: none;
-    }
-
-    html.dark {
-      --bg-primary: #09090b;
-      --bg-secondary: #131316;
-      --bg-glass: rgba(16, 16, 20, 0.74);
-      --bg-glass-strong: rgba(18, 18, 22, 0.86);
-      --border-hairline: rgba(255, 255, 255, 0.09);
-      --text-primary: #fafafa;
-      --text-secondary: #a1a1aa;
-      --text-muted: #71717a;
-      --accent: #ffffff;
-      --accent-fg: #09090b;
-    }
-
-    * {
-      -webkit-tap-highlight-color: transparent;
-      box-sizing: border-box;
-    }
-
-    html, body {
-      margin: 0;
-      padding: 0;
-      height: 100%;
-      width: 100%;
-      overflow: hidden;
-      background-color: var(--bg-primary);
-      color: var(--text-primary);
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
-      user-select: none;
-    }
-
-    input, textarea, [contenteditable="true"] {
-      user-select: text;
-    }
-
-    /* Hide Scrollbars cleanly while preserving native scroll inertia */
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
-
-    /* Exact 5px Glass Blur for Top Nav & Floating Compose Button */
+    /* Exact 5px Glass Blur for Floating Compose Button, Search Pill & Overlays */
     .glass-5px {
       background: var(--bg-glass);
       backdrop-filter: blur(5px);
@@ -202,13 +145,274 @@
       border-color: var(--border-hairline);
     }
 
-    /* iOS Standalone Web App Adjustments */
+    /* Top Navigation Bar: Floating Controls over Real Multi-Stage Progressive Blur */
+    .top-nav,
     html.ios-standalone .top-nav {
-      background: var(--bg-primary);
-      backdrop-filter: none;
-      -webkit-backdrop-filter: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 35;
+      padding-top: max(env(safe-area-inset-top, 0px), 10px);
+      background: transparent !important;
+      border-bottom: none !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
     }
 
+    @media (min-width: 1024px) {
+      .top-nav,
+      html.ios-standalone .top-nav {
+        left: 18rem;
+      }
+    }
+
+    .top-nav-pill-glass {
+      background: var(--bg-glass);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      border: 1px solid var(--border-hairline);
+    }
+
+    /* Progressive Blur Stack at Top of Screen (Visible in Regular Browsers & iOS Web App) */
+    .progressive-blur-top {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: calc(108px + env(safe-area-inset-top, 0px));
+      pointer-events: none;
+      z-index: 28;
+      overflow: hidden;
+      background: linear-gradient(
+        to bottom,
+        rgba(255, 255, 255, 0.78) 0%,
+        rgba(255, 255, 255, 0.42) 55%,
+        rgba(255, 255, 255, 0) 100%
+      );
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not(.light) .progressive-blur-top {
+        background: linear-gradient(
+          to bottom,
+          rgba(10, 10, 12, 0.8) 0%,
+          rgba(10, 10, 12, 0.45) 55%,
+          rgba(10, 10, 12, 0) 100%
+        );
+      }
+    }
+
+    html.dark .progressive-blur-top {
+      background: linear-gradient(
+        to bottom,
+        rgba(10, 10, 12, 0.8) 0%,
+        rgba(10, 10, 12, 0.45) 55%,
+        rgba(10, 10, 12, 0) 100%
+      );
+    }
+
+    @media (min-width: 1024px) {
+      .progressive-blur-top {
+        left: 18rem;
+      }
+    }
+
+    .progressive-blur-top > div {
+      position: absolute;
+      inset: 0;
+    }
+
+    .pt-layer-1 {
+      backdrop-filter: blur(1.5px);
+      -webkit-backdrop-filter: blur(1.5px);
+      mask-image: linear-gradient(to top, rgba(0,0,0,0) 0%, rgba(0,0,0,1) 30%, rgba(0,0,0,1) 100%);
+      -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,0) 0%, rgba(0,0,0,1) 30%, rgba(0,0,0,1) 100%);
+    }
+    .pt-layer-2 {
+      backdrop-filter: blur(3px);
+      -webkit-backdrop-filter: blur(3px);
+      mask-image: linear-gradient(to top, rgba(0,0,0,0) 25%, rgba(0,0,0,1) 60%, rgba(0,0,0,1) 100%);
+      -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,0) 25%, rgba(0,0,0,1) 60%, rgba(0,0,0,1) 100%);
+    }
+    .pt-layer-3 {
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      mask-image: linear-gradient(to top, rgba(0,0,0,0) 52%, rgba(0,0,0,1) 82%, rgba(0,0,0,1) 100%);
+      -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,0) 52%, rgba(0,0,0,1) 82%, rgba(0,0,0,1) 100%);
+    }
+    .pt-layer-4 {
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      mask-image: linear-gradient(to top, rgba(0,0,0,0) 74%, rgba(0,0,0,1) 100%);
+      -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,0) 74%, rgba(0,0,0,1) 100%);
+    }
+
+    /* Floating Compose Button Anchor (Strictly Bottom-Right) */
+    .compose-fab-wrap {
+      position: fixed;
+      top: auto !important;
+      left: auto !important;
+      right: 20px;
+      bottom: calc(max(env(safe-area-inset-bottom, 0px), 16px) + 6px);
+      z-index: 40;
+    }
+
+    @media (min-width: 640px) {
+      .compose-fab-wrap {
+        right: 28px;
+      }
+    }
+
+    /* iOS Standalone Web App Spacing Adjustments */
+    html.ios-standalone .compose-fab-wrap {
+      bottom: calc(max(env(safe-area-inset-bottom, 0px) * 0.35, 6px) + 12px);
+    }
+
+    html.ios-standalone .detail-action-bar {
+      padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 12px);
+    }
+
+    /* Progressive Blur Stack at Bottom of Screen */
+    .progressive-blur-bottom {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: calc(88px + env(safe-area-inset-bottom, 0px));
+      pointer-events: none;
+      z-index: 25;
+      overflow: hidden;
+      background: linear-gradient(
+        to top,
+        rgba(255, 255, 255, 0.78) 0%,
+        rgba(255, 255, 255, 0.38) 55%,
+        rgba(255, 255, 255, 0) 100%
+      );
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not(.light) .progressive-blur-bottom {
+        background: linear-gradient(
+          to top,
+          rgba(10, 10, 12, 0.8) 0%,
+          rgba(10, 10, 12, 0.42) 55%,
+          rgba(10, 10, 12, 0) 100%
+        );
+      }
+    }
+
+    html.dark .progressive-blur-bottom {
+      background: linear-gradient(
+        to top,
+        rgba(10, 10, 12, 0.8) 0%,
+        rgba(10, 10, 12, 0.42) 55%,
+        rgba(10, 10, 12, 0) 100%
+      );
+    }
+
+    @media (min-width: 1024px) {
+      .progressive-blur-bottom {
+        left: 18rem;
+      }
+    }
+
+    .progressive-blur-bottom > div {
+      position: absolute;
+      inset: 0;
+    }
+
+    .pb-layer-1 {
+      backdrop-filter: blur(1.5px);
+      -webkit-backdrop-filter: blur(1.5px);
+      mask-image: linear-gradient(to bottom, rgba(0,0,0,0) 0%, rgba(0,0,0,1) 28%, rgba(0,0,0,1) 100%);
+      -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,0) 0%, rgba(0,0,0,1) 28%, rgba(0,0,0,1) 100%);
+    }
+    .pb-layer-2 {
+      backdrop-filter: blur(3px);
+      -webkit-backdrop-filter: blur(3px);
+      mask-image: linear-gradient(to bottom, rgba(0,0,0,0) 25%, rgba(0,0,0,1) 58%, rgba(0,0,0,1) 100%);
+      -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,0) 25%, rgba(0,0,0,1) 58%, rgba(0,0,0,1) 100%);
+    }
+    .pb-layer-3 {
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      mask-image: linear-gradient(to bottom, rgba(0,0,0,0) 50%, rgba(0,0,0,1) 80%, rgba(0,0,0,1) 100%);
+      -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,0) 50%, rgba(0,0,0,1) 80%, rgba(0,0,0,1) 100%);
+    }
+    .pb-layer-4 {
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      mask-image: linear-gradient(to bottom, rgba(0,0,0,0) 72%, rgba(0,0,0,1) 100%);
+      -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,0) 72%, rgba(0,0,0,1) 100%);
+    }
+
+    /* Top Navigation Bar: Transparent Floating Controls over Progressive Blur (All Modes incl. iOS Standalone) */
+    .top-nav,
+    html.ios-standalone .top-nav {
+      background: transparent !important;
+      border-bottom: none !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
+
+    .top-nav-pill-glass {
+      background: var(--bg-glass);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid var(--border-hairline);
+    }
+
+    /* Progressive Blur Stack at Top of Screen (Matches Bottom Progressive Blur, Active in iOS Standalone too) */
+    .progressive-blur-top {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: calc(118px + env(safe-area-inset-top, 0px));
+      pointer-events: none;
+      z-index: 25;
+      overflow: hidden;
+    }
+
+    @media (min-width: 1024px) {
+      .progressive-blur-top {
+        left: 18rem;
+      }
+    }
+
+    .progressive-blur-top > div {
+      position: absolute;
+      inset: 0;
+    }
+
+    .pt-layer-1 {
+      backdrop-filter: blur(1px);
+      -webkit-backdrop-filter: blur(1px);
+      mask-image: linear-gradient(to top, rgba(0,0,0,0) 0%, rgba(0,0,0,1) 25%, rgba(0,0,0,1) 100%);
+      -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,0) 0%, rgba(0,0,0,1) 25%, rgba(0,0,0,1) 100%);
+    }
+    .pt-layer-2 {
+      backdrop-filter: blur(2.5px);
+      -webkit-backdrop-filter: blur(2.5px);
+      mask-image: linear-gradient(to top, rgba(0,0,0,0) 25%, rgba(0,0,0,1) 55%, rgba(0,0,0,1) 100%);
+      -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,0) 25%, rgba(0,0,0,1) 55%, rgba(0,0,0,1) 100%);
+    }
+    .pt-layer-3 {
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      mask-image: linear-gradient(to top, rgba(0,0,0,0) 50%, rgba(0,0,0,1) 80%, rgba(0,0,0,1) 100%);
+      -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,0) 50%, rgba(0,0,0,1) 80%, rgba(0,0,0,1) 100%);
+    }
+    .pt-layer-4 {
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      mask-image: linear-gradient(to top, rgba(0,0,0,0) 72%, rgba(0,0,0,1) 100%);
+      -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,0) 72%, rgba(0,0,0,1) 100%);
+      background: linear-gradient(to top, transparent 35%, var(--bg-glass) 100%);
+    }
+
+    /* iOS Standalone Web App Spacing Adjustments */
     html.ios-standalone .compose-fab-wrap {
       bottom: calc(max(env(safe-area-inset-bottom, 0px) * 0.35, 6px) + 12px);
     }
@@ -353,9 +557,40 @@
       color: var(--text-muted);
       pointer-events: none;
     }
+
+    /* Mobile-Only Full-Screen Theme Change Flash (~1s) */
+    #mobile-theme-flash {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      pointer-events: none;
+      opacity: 0;
+      display: none;
+      transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: opacity, background-color;
+    }
+
+    @media (max-width: 767px) {
+      #mobile-theme-flash {
+        display: block;
+      }
+      #mobile-theme-flash.is-dark {
+        background-color: #0a0a0c;
+      }
+      #mobile-theme-flash.is-light {
+        background-color: #ffffff;
+      }
+      #mobile-theme-flash.is-flashing {
+        opacity: 1;
+        transition: none;
+      }
+    }
   </style>
 </head>
 <body class="antialiased selection:bg-zinc-900 selection:text-white dark:selection:bg-white dark:selection:text-zinc-900">
+
+  <!-- Mobile-Only Full-Screen Theme Change Overlay -->
+  <div id="mobile-theme-flash" aria-hidden="true"></div>
 
   <!-- ===================================================================== -->
   <!-- SIGN-IN / ACCOUNT SETUP SCREEN (Shown when no accounts are connected) -->
@@ -602,8 +837,16 @@
     <!-- Primary Content Column -->
     <main class="relative flex-1 flex flex-col h-full min-w-0 overflow-hidden">
 
-      <!-- TOP FLOATING NAVIGATION BAR (5px Blur Effect, Account Left, Search Middle, Menu Right) -->
-      <header id="top-nav" class="top-nav fixed top-0 left-0 right-0 lg:left-72 z-30 glass-5px border-b transition-all duration-300 pt-safe pb-2.5 px-3.5 sm:px-6">
+      <!-- PROGRESSIVE BLUR LAYER AT TOP OF SCREEN (Active in Browser & iOS Web App) -->
+      <div class="progressive-blur-top" aria-hidden="true">
+        <div class="pt-layer-1"></div>
+        <div class="pt-layer-2"></div>
+        <div class="pt-layer-3"></div>
+        <div class="pt-layer-4"></div>
+      </div>
+
+      <!-- TOP FLOATING NAVIGATION BAR (Transparent over Progressive Blur, Account Left, Search Middle, Menu Right) -->
+      <header id="top-nav" class="top-nav transition-all duration-300 pb-2.5 px-3.5 sm:px-6">
         <div class="max-w-4xl mx-auto flex items-center gap-2.5 sm:gap-3.5">
 
           <!-- Left: User Account Button -->
@@ -614,7 +857,7 @@
 
           <!-- Middle: Pill-Shaped Search Mail Bar -->
           <div class="relative flex-1 flex items-center">
-            <div class="w-full h-10 rounded-full bg-zinc-500/10 dark:bg-white/10 border border-transparent focus-within:border-zinc-900/20 dark:focus-within:border-white/25 focus-within:bg-[var(--bg-primary)] transition-all duration-200 flex items-center px-3.5 gap-2">
+            <div class="top-nav-pill-glass w-full h-10 rounded-full focus-within:border-zinc-900/25 dark:focus-within:border-white/30 transition-all duration-200 flex items-center px-3.5 gap-2 shadow-2xs">
               <svg class="w-4 h-4 text-[var(--text-muted)] shrink-0" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
               </svg>
@@ -635,7 +878,7 @@
           </div>
 
           <!-- Right: Menu Open Button -->
-          <button id="nav-menu-btn" onclick="openRightDrawer()" aria-label="Open Navigation Menu" class="relative w-10 h-10 rounded-full flex items-center justify-center shrink-0 tap-scale bg-zinc-500/10 dark:bg-white/10 text-[var(--text-primary)]">
+          <button id="nav-menu-btn" onclick="openRightDrawer()" aria-label="Open Navigation Menu" class="top-nav-pill-glass relative w-10 h-10 rounded-full flex items-center justify-center shrink-0 tap-scale text-[var(--text-primary)] shadow-2xs">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
             </svg>
@@ -747,7 +990,7 @@
       </div>
 
       <!-- FLOATING COMPOSE BUTTON (Bottom-Right, 5px Blur Effect) -->
-      <div class="compose-fab-wrap fixed right-4 sm:right-7 bottom-compose-safe z-30">
+      <div class="compose-fab-wrap">
         <button
           id="compose-fab"
           onclick="openCompose()"
@@ -851,9 +1094,6 @@
           <span class="font-bold text-base tracking-tight">DragonMail</span>
         </div>
         <div class="flex items-center gap-1">
-          <button onclick="toggleTheme()" class="p-2 rounded-full bg-zinc-500/10 tap-scale" aria-label="Toggle Dark Mode">
-            <svg id="drawer-theme-icon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"></svg>
-          </button>
           <button onclick="closeRightDrawer()" class="p-2 rounded-full bg-zinc-500/10 tap-scale" aria-label="Close Menu">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -867,7 +1107,7 @@
         <!-- Populated dynamically -->
       </div>
 
-      <!-- Drawer Footer: Theme Mode & Accounts -->
+      <!-- Drawer Footer: Demo Banner & Accounts -->
       <div class="px-4 pt-3 border-t border-[var(--border-hairline)] space-y-2">
         <div id="drawer-demo-banner" class="hidden p-2.5 rounded-2xl bg-amber-500/12 border border-amber-500/25 flex items-center justify-between gap-2">
           <div class="flex items-center gap-2 min-w-0">
@@ -877,12 +1117,6 @@
           <button type="button" onclick="closeRightDrawer(); exitDemoAccount();" class="px-2.5 py-1 rounded-xl bg-amber-500/20 text-amber-800 dark:text-amber-200 font-bold text-[10px] shrink-0 tap-scale">
             Exit Demo
           </button>
-        </div>
-
-        <div class="p-1 rounded-2xl bg-[var(--bg-secondary)] border border-[var(--border-hairline)] grid grid-cols-3 gap-1 text-[11px] font-semibold">
-          <button type="button" onclick="setThemePreference('system')" data-theme-btn="system" class="theme-mode-btn py-1.5 rounded-xl tap-scale transition-all">System</button>
-          <button type="button" onclick="setThemePreference('light')" data-theme-btn="light" class="theme-mode-btn py-1.5 rounded-xl tap-scale transition-all">Light</button>
-          <button type="button" onclick="setThemePreference('dark')" data-theme-btn="dark" class="theme-mode-btn py-1.5 rounded-xl tap-scale transition-all">Dark</button>
         </div>
 
         <button type="button" onclick="closeRightDrawer(); openAccountModal();" class="w-full py-2.5 px-3.5 rounded-2xl bg-[var(--bg-secondary)] border border-[var(--border-hairline)] flex items-center justify-between text-xs font-semibold tap-scale">
@@ -2827,11 +3061,37 @@
     // 8. SYSTEM THEME LISTENER, SYNC & TOASTS
     // =========================================================================
     const systemDarkMediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+    let mobileThemeFlashTimer = null;
+    let mobileThemeFadeTimer = null;
 
-    function applyEffectiveTheme() {
+    function triggerMobileThemeFlash(isDark) {
+      if (!window.matchMedia('(max-width: 767px)').matches) return;
+      const flashEl = document.getElementById('mobile-theme-flash');
+      if (!flashEl) return;
+
+      clearTimeout(mobileThemeFlashTimer);
+      clearTimeout(mobileThemeFadeTimer);
+
+      flashEl.classList.remove('is-dark', 'is-light', 'is-flashing');
+      flashEl.classList.add(isDark ? 'is-dark' : 'is-light', 'is-flashing');
+
+      // Force reflow so the full-screen tone holds cleanly before smoothly fading out over ~1s
+      void flashEl.offsetWidth;
+
+      mobileThemeFlashTimer = setTimeout(() => {
+        flashEl.classList.remove('is-flashing');
+        mobileThemeFadeTimer = setTimeout(() => {
+          flashEl.classList.remove('is-dark', 'is-light');
+        }, 860);
+      }, 160);
+    }
+
+    function applyEffectiveTheme(options = {}) {
+      const { animateMobile = false } = options;
       const pref = state.themePref || 'system';
       const isDark = pref === 'dark' || (pref === 'system' && systemDarkMediaQuery.matches);
       const html = document.documentElement;
+      const wasDark = html.classList.contains('dark');
 
       if (isDark) {
         html.classList.add('dark');
@@ -2843,12 +3103,16 @@
 
       document.getElementById('meta-theme-color').setAttribute('content', isDark ? '#0a0a0c' : '#ffffff');
       updateThemeIcons(isDark);
+
+      if (animateMobile && wasDark !== isDark) {
+        triggerMobileThemeFlash(isDark);
+      }
     }
 
     function setThemePreference(pref) {
       state.themePref = pref;
       localStorage.setItem(STORAGE_KEYS.THEME, pref);
-      applyEffectiveTheme();
+      applyEffectiveTheme({ animateMobile: true });
     }
 
     function cycleThemePreference() {
@@ -2860,7 +3124,7 @@
 
     systemDarkMediaQuery.addEventListener('change', () => {
       if (state.themePref === 'system') {
-        applyEffectiveTheme();
+        applyEffectiveTheme({ animateMobile: true });
       }
     });
 

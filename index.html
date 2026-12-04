@@ -217,6 +217,18 @@
       padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 12px);
     }
 
+    /* Hide Install PWA button reliably inside installed web apps across iOS, Android & Desktop */
+    @media (display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui) {
+      #drawer-install-pwa-btn {
+        display: none !important;
+      }
+    }
+
+    html.is-installed-pwa #drawer-install-pwa-btn,
+    html.ios-standalone #drawer-install-pwa-btn {
+      display: none !important;
+    }
+
     /* Progressive Blur Stack at Bottom of Screen */
     .progressive-blur-bottom {
       position: fixed;
@@ -434,6 +446,31 @@
         <button id="auth-cancel-back-btn" type="button" onclick="hideAuthScreen()" class="hidden w-full py-3 rounded-2xl bg-[var(--bg-secondary)] border border-[var(--border-hairline)] text-xs font-semibold text-[var(--text-secondary)] tap-scale">
           Back to Mailbox
         </button>
+
+        <!-- Ephemeral Demo Account Entry -->
+        <div class="pt-1">
+          <div class="relative flex items-center justify-center my-2">
+            <div class="border-t border-[var(--border-hairline)] w-full"></div>
+            <span class="px-3 text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)] bg-[var(--bg-primary)]">or</span>
+            <div class="border-t border-[var(--border-hairline)] w-full"></div>
+          </div>
+
+          <button type="button" onclick="launchDemoAccount()" class="w-full p-3.5 rounded-3xl bg-[var(--bg-secondary)] border border-[var(--border-hairline)] flex items-center justify-between gap-3 tap-scale hover-surface text-left">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-10 h-10 rounded-2xl bg-[var(--accent)] text-[var(--accent-fg)] font-bold text-xs flex items-center justify-center shrink-0">AR</span>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-xs font-bold truncate">Try Demo Account</span>
+                  <span class="px-1.5 py-0.5 rounded-md bg-amber-500/15 text-amber-600 dark:text-amber-400 font-bold text-[9px] uppercase">Ephemeral</span>
+                </div>
+                <div class="text-[11px] text-[var(--text-muted)] truncate">Explore realistic inbox • Resets on exit</div>
+              </div>
+            </div>
+            <svg class="w-4 h-4 text-[var(--text-muted)] shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+            </svg>
+          </button>
+        </div>
       </div>
 
       <!-- Step 2: Credentials & IMAP/SMTP Server Form -->
@@ -881,6 +918,16 @@
           </svg>
       <!-- Drawer Footer: Theme Mode, Accounts & PWA Install -->
       <div class="px-4 pt-3 border-t border-[var(--border-hairline)] space-y-2">
+        <div id="drawer-demo-banner" class="hidden p-2.5 rounded-2xl bg-amber-500/12 border border-amber-500/25 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-2 h-2 rounded-full bg-amber-500 shrink-0"></span>
+            <span class="text-[11px] font-semibold text-amber-700 dark:text-amber-300 truncate">Demo Mode Active</span>
+          </div>
+          <button type="button" onclick="closeRightDrawer(); exitDemoAccount();" class="px-2.5 py-1 rounded-xl bg-amber-500/20 text-amber-800 dark:text-amber-200 font-bold text-[10px] shrink-0 tap-scale">
+            Exit Demo
+          </button>
+        </div>
+
         <div class="p-1 rounded-2xl bg-[var(--bg-secondary)] border border-[var(--border-hairline)] grid grid-cols-3 gap-1 text-[11px] font-semibold">
           <button type="button" onclick="setThemePreference('system')" data-theme-btn="system" class="theme-mode-btn py-1.5 rounded-xl tap-scale transition-all">System</button>
           <button type="button" onclick="setThemePreference('light')" data-theme-btn="light" class="theme-mode-btn py-1.5 rounded-xl tap-scale transition-all">Light</button>
@@ -931,6 +978,17 @@
       </div>
 
       <div class="flex-1 overflow-y-auto no-scrollbar p-4 space-y-4">
+        <!-- Demo Mode Status Notice (Shown when Demo Account is active) -->
+        <div id="modal-demo-banner" class="hidden p-3.5 rounded-2xl bg-amber-500/12 border border-amber-500/25 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="text-xs font-bold text-amber-700 dark:text-amber-300">Demo Account Session</div>
+            <div class="text-[11px] text-amber-700/80 dark:text-amber-300/80">All demo emails & edits vanish when you exit.</div>
+          </div>
+          <button type="button" onclick="closeAccountModal(); exitDemoAccount();" class="px-3 py-1.5 rounded-xl bg-amber-500 text-white font-semibold text-xs shrink-0 tap-scale">
+            Exit Demo
+          </button>
+        </div>
+
         <!-- Connected Accounts List with Sync Toggle & Sign Out -->
         <div>
           <div class="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)] px-1 mb-2">Signed-In Accounts</div>
@@ -941,7 +999,7 @@
 
         <!-- Add Another Account CTA -->
         <div class="pt-1 space-y-2">
-          <button type="button" onclick="closeAccountModal(); openAuthScreen(true);" class="w-full py-3 px-4 rounded-2xl bg-[var(--accent)] text-[var(--accent-fg)] font-semibold text-xs flex items-center justify-center gap-2 tap-scale shadow-xs">
+          <button type="button" onclick="startAddAccountFlow()" class="w-full py-3 px-4 rounded-2xl bg-[var(--accent)] text-[var(--accent-fg)] font-semibold text-xs flex items-center justify-center gap-2 tap-scale shadow-xs">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
             </svg>
@@ -1106,11 +1164,12 @@
         const pngDataUrl = canvas.toDataURL('image/png');
         document.getElementById('apple-touch-icon').href = pngDataUrl;
 
+        const baseUrl = window.location.href.split('#')[0].split('?')[0];
         const manifest = {
           name: 'DragonMail',
           short_name: 'DragonMail',
           description: 'Minimalistic unified email client for Gmail, Outlook, Proton Mail, Yahoo & more.',
-          start_url: window.location.href,
+          start_url: `${baseUrl}?mode=standalone`,
           display: 'standalone',
           background_color: '#ffffff',
           theme_color: '#ffffff',
@@ -1129,7 +1188,7 @@
 
       if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
         const swCode = `
-          const CACHE_NAME = 'dragonmail-v2';
+          const CACHE_NAME = 'dragonmail-v3';
           self.addEventListener('install', (e) => self.skipWaiting());
           self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
           self.addEventListener('fetch', (e) => {
@@ -1151,26 +1210,44 @@
 
     function isAppInstalledOrStandalone() {
       const displayStandalone = window.matchMedia('(display-mode: standalone)').matches;
+      const displayFullscreen = window.matchMedia('(display-mode: fullscreen)').matches;
+      const displayMinimal = window.matchMedia('(display-mode: minimal-ui)').matches;
       const iosStandalone = window.navigator.standalone === true;
-      const androidApp = document.referrer && document.referrer.includes('android-app://');
+      const androidApp = Boolean(document.referrer && document.referrer.startsWith('android-app://'));
+      const params = new URLSearchParams(window.location.search);
+      const urlStandalone = params.get('mode') === 'standalone' || params.get('source') === 'pwa';
       const localInstalledFlag = localStorage.getItem('dragonmail_pwa_installed') === 'true';
-      return Boolean(displayStandalone || iosStandalone || androidApp || localInstalledFlag);
+      const installed = Boolean(displayStandalone || displayFullscreen || displayMinimal || iosStandalone || androidApp || urlStandalone || localInstalledFlag);
+      if (installed) {
+        try {
+          localStorage.setItem('dragonmail_pwa_installed', 'true');
+        } catch (e) {}
+      }
+      return installed;
     }
 
     function syncPlatformAndInstallState() {
       const ua = navigator.userAgent || '';
       const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-      const isIOSStandalone = isIOS && (window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches);
+      const installed = isAppInstalledOrStandalone();
+      const isIOSStandalone = isIOS && installed;
 
+      document.documentElement.classList.toggle('is-installed-pwa', installed);
       document.documentElement.classList.toggle('ios-standalone', isIOSStandalone);
       if (document.body) {
+        document.body.classList.toggle('is-installed-pwa', installed);
         document.body.classList.toggle('ios-standalone', isIOSStandalone);
       }
 
-      const installed = isAppInstalledOrStandalone();
       const drawerInstallBtn = document.getElementById('drawer-install-pwa-btn');
       if (drawerInstallBtn) {
-        drawerInstallBtn.classList.toggle('hidden', installed);
+        if (installed) {
+          drawerInstallBtn.classList.add('hidden');
+          drawerInstallBtn.style.setProperty('display', 'none', 'important');
+        } else {
+          drawerInstallBtn.classList.remove('hidden');
+          drawerInstallBtn.style.removeProperty('display');
+        }
       }
     }
 
@@ -1180,10 +1257,12 @@
       syncPlatformAndInstallState();
     });
 
-    const standaloneMediaQuery = window.matchMedia('(display-mode: standalone)');
-    if (typeof standaloneMediaQuery.addEventListener === 'function') {
-      standaloneMediaQuery.addEventListener('change', syncPlatformAndInstallState);
-    }
+    ['standalone', 'fullscreen', 'minimal-ui'].forEach((mode) => {
+      const mq = window.matchMedia(`(display-mode: ${mode})`);
+      if (typeof mq.addEventListener === 'function') {
+        mq.addEventListener('change', syncPlatformAndInstallState);
+      }
+    });
 
     function triggerNativeInstall() {
       if (deferredInstallPrompt) {
@@ -1225,10 +1304,647 @@
       activeEmailId: null,
       undoStack: null,
       composeDraftAttachments: [],
+      isDemoMode: false,
       emails: []
     };
 
+    function createDemoSeedData() {
+      const now = Date.now();
+      const mins = (m) => now - m * 60 * 1000;
+      const hrs = (h) => now - h * 3600 * 1000;
+      const days = (d) => now - d * 24 * 3600 * 1000;
+
+      const demoAccounts = [
+        {
+          id: 'demo-acc-1',
+          name: 'Alex Rivera',
+          email: 'alex.rivera@gmail.com',
+          provider: 'Gmail',
+          initials: 'AR',
+          syncEnabled: true,
+          imapHost: 'imap.gmail.com',
+          smtpHost: 'smtp.gmail.com',
+          color: 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-900',
+          isDemo: true
+        },
+        {
+          id: 'demo-acc-2',
+          name: 'Alex Rivera',
+          email: 'alex@studio-north.io',
+          provider: 'Proton Mail',
+          initials: 'SN',
+          syncEnabled: true,
+          imapHost: '127.0.0.1',
+          smtpHost: '127.0.0.1',
+          color: 'bg-purple-600 text-white',
+          isDemo: true
+        }
+      ];
+
+      const demoEmails = [
+        {
+          id: 'demo-mail-1',
+          accountId: 'demo-acc-2',
+          folder: 'inbox',
+          label: 'Work',
+          sender: 'Maya Lin',
+          senderEmail: 'maya@studio-north.io',
+          avatarBg: 'bg-emerald-600 text-white',
+          initials: 'ML',
+          subject: 'DragonMail Mobile Motion & Glass Spec v2.4',
+          snippet: 'Hey Alex — I just uploaded the updated spring curves and 5px progressive blur specs for iOS & Android.',
+          time: '12m ago',
+          timestamp: mins(12),
+          unread: true,
+          starred: true,
+          attachments: [
+            { name: 'DragonMail-Motion-Spec.pdf', size: '3.4 MB' },
+            { name: 'Blur-Layers.fig', size: '12.8 MB' }
+          ],
+          thread: [
+            {
+              id: 'dt-1a',
+              sender: 'Alex Rivera',
+              email: 'alex@studio-north.io',
+              time: 'Yesterday, 6:15 PM',
+              body: '<p>Hi Maya, let’s make sure the bottom progressive blur transitions smoothly without blocking taps on the floating compose pill.</p>'
+            },
+            {
+              id: 'dt-1b',
+              sender: 'Maya Lin',
+              email: 'maya@studio-north.io',
+              time: '12m ago',
+              body: '<p>Hey Alex,</p><p>I just uploaded the updated spring curves and <code>5px</code> backdrop blur specs for mobile. The progressive gradient mask now sits cleanly behind the floating Compose pill with <code>pointer-events: none</code>.</p><p>Let me know if you want to review before tomorrow’s sprint demo!</p>'
+            }
+          ]
+        },
+        {
+          id: 'demo-mail-2',
+          accountId: 'demo-acc-1',
+          folder: 'inbox',
+          label: 'Travel',
+          sender: 'Swiss Air Lines',
+          senderEmail: 'booking@swiss.com',
+          avatarBg: 'bg-rose-600 text-white',
+          initials: 'LX',
+          subject: 'Your Flight Confirmation: Zurich (ZRH) → Tokyo (NRT)',
+          snippet: 'Booking Reference: K8M4QP • Departure Dec 18 at 13:05 • Seat 4A Business Class confirmed.',
+          time: '48m ago',
+          timestamp: mins(48),
+          unread: true,
+          starred: true,
+          attachments: [
+            { name: 'eTicket-LX160-Rivera.pdf', size: '820 KB' }
+          ],
+          thread: [
+            {
+              id: 'dt-2a',
+              sender: 'Swiss Air Lines',
+              email: 'booking@swiss.com',
+              time: '48m ago',
+              body: '<p><strong>Booking Reference: K8M4QP</strong></p><p>Thank you for choosing SWISS, Alex Rivera. Your itinerary from <strong>Zurich (ZRH)</strong> to <strong>Tokyo Narita (NRT)</strong> on December 18 is confirmed.</p><p>Flight <strong>LX 160</strong> • Departs 13:05 CET • Seat <strong>4A</strong> • Terminal E.</p>'
+            }
+          ]
+        },
+        {
+          id: 'demo-mail-3',
+          accountId: 'demo-acc-2',
+          folder: 'inbox',
+          label: 'Work',
+          sender: 'Daniel Park',
+          senderEmail: 'daniel@studio-north.io',
+          avatarBg: 'bg-sky-600 text-white',
+          initials: 'DP',
+          subject: 'Re: Zero-latency local cache & IMAP IDLE sync benchmarks',
+          snippet: 'Cold start on iPhone 16 Pro dropped from 210ms to 42ms after switching to batched IndexedDB writes.',
+          time: '2h ago',
+          timestamp: hrs(2),
+          unread: true,
+          starred: false,
+          attachments: [
+            { name: 'Sync-Benchmarks-Dec.csv', size: '190 KB' }
+          ],
+          thread: [
+            {
+              id: 'dt-3a',
+              sender: 'Alex Rivera',
+              email: 'alex@studio-north.io',
+              time: '4h ago',
+              body: '<p>Hey Daniel, how are the cold-start frame times looking with 10,000 cached threads?</p>'
+            },
+            {
+              id: 'dt-3b',
+              sender: 'Daniel Park',
+              email: 'daniel@studio-north.io',
+              time: '2h ago',
+              body: '<p>Cold start on iPhone 16 Pro dropped from <code>210ms</code> to <code>42ms</code> after switching to batched IndexedDB writes and virtualized list rows.</p><p>Scrolling stays locked at 120Hz even while background IMAP IDLE packets stream in.</p>'
+            }
+          ]
+        },
+        {
+          id: 'demo-mail-4',
+          accountId: 'demo-acc-1',
+          folder: 'inbox',
+          label: 'Finance',
+          sender: 'Stripe',
+          senderEmail: 'notifications@stripe.com',
+          avatarBg: 'bg-indigo-600 text-white',
+          initials: 'ST',
+          subject: 'Payout of $4,850.00 is on the way to your bank',
+          snippet: 'A payout of $4,850.00 USD for Studio North Design LLC has been initiated and will arrive by Monday.',
+          time: '3h ago',
+          timestamp: hrs(3),
+          unread: false,
+          starred: true,
+          attachments: [
+            { name: 'Payout-Statement-Dec.pdf', size: '410 KB' }
+          ],
+          thread: [
+            {
+              id: 'dt-4a',
+              sender: 'Stripe Payouts',
+              email: 'notifications@stripe.com',
+              time: '3h ago',
+              body: '<p>Hi Studio North Design LLC,</p><p>We’ve initiated a payout of <strong>$4,850.00 USD</strong> to your connected Mercury checking account ending in <code>•8821</code>.</p><p>Estimated arrival: Monday morning.</p>'
+            }
+          ]
+        },
+        {
+          id: 'demo-mail-5',
+          accountId: 'demo-acc-1',
+          folder: 'inbox',
+          label: 'Primary',
+          sender: 'Hannah Brooks',
+          senderEmail: 'hannah.brooks@me.com',
+          avatarBg: 'bg-teal-600 text-white',
+          initials: 'HB',
+          subject: 'Coffee & Ramen in Shibuya next week?',
+          snippet: 'Saw your story that you’re flying into Tokyo on the 18th! Let’s grab dinner near Daikanyama.',
+          time: '4h ago',
+          timestamp: hrs(4),
+          unread: true,
+          starred: false,
+          attachments: [],
+          thread: [
+            {
+              id: 'dt-5a',
+              sender: 'Hannah Brooks',
+              email: 'hannah.brooks@me.com',
+              time: '4h ago',
+              body: '<p>Hey Alex!</p><p>Saw that you’re flying into Tokyo on the 18th! I’m staying near Daikanyama until the 23rd — let’s grab pour-over coffee or ramen one evening if you’re free.</p>'
+            }
+          ]
+        },
+        {
+          id: 'demo-mail-6',
+          accountId: 'demo-acc-2',
+          folder: 'inbox',
+          label: 'Work',
+          sender: 'Linear',
+          senderEmail: 'updates@linear.app',
+          avatarBg: 'bg-zinc-800 text-white',
+          initials: 'LN',
+          subject: '[DM-142] Swipe-to-archive gesture physics merged to main',
+          snippet: 'Daniel Park merged pull request #89: Add spring snap-back threshold at 88px horizontal swipe.',
+          time: '6h ago',
+          timestamp: hrs(6),
+          unread: false,
+          starred: false,
+          attachments: [],
+          thread: [
+            {
+              id: 'dt-6a',
+              sender: 'Linear Notifications',
+              email: 'updates@linear.app',
+              time: '6h ago',
+              body: '<p><strong>Issue DM-142</strong> was marked <strong>Done</strong> by Daniel Park.</p><p>Commit: <code>feat(gestures): add spring snap-back threshold at 88px horizontal swipe</code>.</p>'
+            }
+          ]
+        },
+        {
+          id: 'demo-mail-7',
+          accountId: 'demo-acc-1',
+          folder: 'inbox',
+          label: 'Travel',
+          sender: 'Aman Tokyo',
+          senderEmail: 'reservations@aman.com',
+          avatarBg: 'bg-stone-700 text-white',
+          initials: 'AT',
+          subject: 'Reservation Confirmation — Deluxe Suite (Dec 19 – Dec 23)',
+          snippet: 'We look forward to welcoming you to Otemachi Tower. Airport chauffeur transfer arranged from Narita.',
+          time: '9h ago',
+          timestamp: hrs(9),
+          unread: false,
+          starred: true,
+          attachments: [
+            { name: 'Aman-Tokyo-Itinerary.pdf', size: '1.6 MB' }
+          ],
+          thread: [
+            {
+              id: 'dt-7a',
+              sender: 'Aman Tokyo Concierge',
+              email: 'reservations@aman.com',
+              time: '9h ago',
+              body: '<p>Dear Mr. Rivera,</p><p>It is our pleasure to confirm your stay in a <strong>Deluxe Suite</strong> from <strong>December 19 to December 23</strong> (Confirmation #AMN-90412).</p><p>Our chauffeur will meet Flight LX 160 upon arrival at Narita Terminal 1.</p>'
+            }
+          ]
+        },
+        {
+          id: 'demo-mail-8',
+          accountId: 'demo-acc-2',
+          folder: 'inbox',
+          label: 'Work',
+          sender: 'Elena Rostova (Google Calendar)',
+          senderEmail: 'elena@kinetix.vc',
+          avatarBg: 'bg-violet-600 text-white',
+          initials: 'ER',
+          subject: 'Invitation: DragonMail Series A Product Walkthrough @ Tue 10:00 AM',
+          snippet: 'Elena Rostova has invited you to DragonMail Series A Product Walkthrough (Zoom + Live Mobile Demo).',
+          time: '11h ago',
+          timestamp: hrs(11),
+          unread: false,
+          starred: false,
+          attachments: [
+            { name: 'invite.ics', size: '14 KB' }
+          ],
+          thread: [
+            {
+              id: 'dt-8a',
+              sender: 'Elena Rostova',
+              email: 'elena@kinetix.vc',
+              time: '11h ago',
+              body: '<p><strong>When:</strong> Tuesday, Dec 8 • 10:00 AM – 10:45 AM CET</p><p><strong>Agenda:</strong> Live iOS PWA walkthrough, multi-provider IMAP architecture, and Q1 growth roadmap.</p>'
+            }
+          ]
+        },
+        {
+          id: 'demo-mail-9',
+          accountId: 'demo-acc-1',
+          folder: 'inbox',
+          label: 'Primary',
+          sender: 'Dense Discovery',
+          senderEmail: 'kai@densediscovery.com',
+          avatarBg: 'bg-amber-600 text-white',
+          initials: 'DD',
+          subject: 'Issue #318: Calm software, tactile interfaces & typography',
+          snippet: 'This week: Why stripped-back interfaces with purposeful motion outperform cluttered dashboards.',
+          time: 'Yesterday',
+          timestamp: hrs(22),
+          unread: false,
+          starred: false,
+          attachments: [],
+          thread: [
+            {
+              id: 'dt-9a',
+              sender: 'Kai Brach',
+              email: 'kai@densediscovery.com',
+              time: 'Yesterday',
+              body: '<p>Welcome to Issue #318 of Dense Discovery.</p><p>Great software respects human attention. Instead of endless toolbars, the best mobile tools pair crisp typography with natural touch gestures.</p>'
+            }
+          ]
+        },
+        {
+          id: 'demo-mail-10',
+          accountId: 'demo-acc-1',
+          folder: 'inbox',
+          label: 'Finance',
+          sender: 'Mercury',
+          senderEmail: 'team@mercury.com',
+          avatarBg: 'bg-slate-800 text-white',
+          initials: 'MC',
+          subject: 'Monthly Treasury & Checking Statement — November',
+          snippet: 'Your November account statement is ready. Treasury yield earned: +$612.40 (5.14% APY).',
+          time: 'Yesterday',
+          timestamp: hrs(27),
+          unread: false,
+          starred: false,
+          attachments: [
+            { name: 'Mercury-Statement-Nov.pdf', size: '540 KB' }
+          ],
+          thread: [
+            {
+              id: 'dt-10a',
+              sender: 'Mercury Banking',
+              email: 'team@mercury.com',
+              time: 'Yesterday',
+              body: '<p>Your November statement for <strong>Studio North Design LLC</strong> is now available.</p><p>Treasury Yield Earned: <strong>+$612.40</strong>.</p>'
+            }
+          ]
+        },
+        {
+          id: 'demo-mail-11',
+          accountId: 'demo-acc-2',
+          folder: 'inbox',
+          label: 'Work',
+          sender: 'GitHub',
+          senderEmail: 'notifications@github.com',
+          avatarBg: 'bg-neutral-900 text-white',
+          initials: 'GH',
+          subject: '[studio-north/dragonmail] PR #94: Adaptive system dark/light palette',
+          snippet: '@mayalin approved this pull request: Verified contrast ratios across OLED dark mode and daylight glass bars.',
+          time: '2d ago',
+          timestamp: days(2),
+          unread: false,
+          starred: false,
+          attachments: [],
+          thread: [
+            {
+              id: 'dt-11a',
+              sender: 'Maya Lin via GitHub',
+              email: 'notifications@github.com',
+              time: '2d ago',
+              body: '<p><strong>@mayalin</strong> approved pull request <code>#94</code>.</p><p>Verified WCAG AAA contrast ratios across OLED dark mode and daylight glass navigation bars.</p>'
+            }
+          ]
+        },
+        {
+          id: 'demo-mail-12',
+          accountId: 'demo-acc-1',
+          folder: 'inbox',
+          label: 'Primary',
+          sender: 'Criterion Channel',
+          senderEmail: 'newsletter@criterionchannel.com',
+          avatarBg: 'bg-zinc-700 text-white',
+          initials: 'CC',
+          subject: 'Now Streaming: 4K Restorations of 1990s Tokyo Neo-Noir',
+          snippet: 'Curated weekend watchlist featuring newly restored prints, director commentaries, and essays.',
+          time: '3d ago',
+          timestamp: days(3),
+          unread: false,
+          starred: false,
+          attachments: [],
+          thread: [
+            {
+              id: 'dt-12a',
+              sender: 'The Criterion Channel',
+              email: 'newsletter@criterionchannel.com',
+              time: '3d ago',
+              body: '<p>Explore our December retrospective featuring newly restored 4K prints, archival interviews, and frame-by-frame visual essays.</p>'
+            }
+          ]
+        },
+        {
+          id: 'demo-mail-13',
+          accountId: 'demo-acc-1',
+          folder: 'snoozed',
+          label: 'Finance',
+          sender: 'Figma',
+          senderEmail: 'billing@figma.com',
+          avatarBg: 'bg-fuchsia-600 text-white',
+          initials: 'FG',
+          subject: 'Annual Organization Renewal Reminder — 8 Editor Seats',
+          snippet: 'Snoozed until Monday 9:00 AM • Upcoming renewal on Dec 15 for $1,440.00.',
+          time: 'Snoozed',
+          timestamp: hrs(18),
+          unread: false,
+          starred: false,
+          attachments: [
+            { name: 'Figma-Renewal-Quote.pdf', size: '310 KB' }
+          ],
+          thread: [
+            {
+              id: 'dt-13a',
+              sender: 'Figma Billing',
+              email: 'billing@figma.com',
+              time: 'Yesterday',
+              body: '<p>Hi Alex, your Studio North Organization plan (8 Full Seats) is scheduled to renew on December 15.</p>'
+            }
+          ]
+        },
+        {
+          id: 'demo-mail-14',
+          accountId: 'demo-acc-2',
+          folder: 'sent',
+          label: 'Work',
+          sender: 'To: david.chen@acme.co',
+          senderEmail: 'david.chen@acme.co',
+          avatarBg: 'bg-purple-600 text-white',
+          initials: 'DC',
+          subject: 'Q1 Product Architecture & Design Proposal',
+          snippet: 'Hi David, attached is the final proposal covering the unified client architecture and timeline.',
+          time: 'Yesterday',
+          timestamp: hrs(26),
+          unread: false,
+          starred: false,
+          attachments: [{ name: 'Q1-Architecture-Proposal.pdf', size: '5.1 MB' }],
+          thread: [
+            {
+              id: 'dt-14a',
+              sender: 'Alex Rivera',
+              email: 'alex@studio-north.io',
+              time: 'Yesterday',
+              body: '<p>Hi David,</p><p>Attached is the final proposal covering our Q1 product architecture, security audit milestones, and delivery schedule.</p>'
+            }
+          ]
+        },
+        {
+          id: 'demo-mail-15',
+          accountId: 'demo-acc-1',
+          folder: 'sent',
+          label: 'Travel',
+          sender: 'To: reservations@aman.com',
+          senderEmail: 'reservations@aman.com',
+          avatarBg: 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-900',
+          initials: 'AT',
+          subject: 'Re: Airport Chauffeur Flight Details (LX 160)',
+          snippet: 'Thank you — our flight LX 160 lands at 08:55 AM on Dec 19. Looking forward to our stay.',
+          time: '2d ago',
+          timestamp: days(2),
+          unread: false,
+          starred: false,
+          attachments: [],
+          thread: [
+            {
+              id: 'dt-15a',
+              sender: 'Alex Rivera',
+              email: 'alex.rivera@gmail.com',
+              time: '2d ago',
+              body: '<p>Thank you for confirming! Our flight <strong>LX 160</strong> lands at Narita at 08:55 AM on Dec 19.</p>'
+            }
+          ]
+        },
+        {
+          id: 'demo-mail-16',
+          accountId: 'demo-acc-1',
+          folder: 'drafts',
+          label: 'Primary',
+          sender: 'Draft',
+          senderEmail: 'team@studio-north.io',
+          avatarBg: 'bg-amber-600 text-white',
+          initials: 'DR',
+          subject: 'Friday Team Offsite & Dinner Notes',
+          snippet: 'Quick reminder that we are meeting at 6:30 PM downtown for our end-of-sprint dinner...',
+          time: 'Draft',
+          timestamp: hrs(30),
+          unread: false,
+          starred: false,
+          attachments: [],
+          thread: [
+            {
+              id: 'dt-16a',
+              sender: 'Draft',
+              email: 'alex.rivera@gmail.com',
+              time: 'Saved in Demo Mode',
+              body: '<p>Hey everyone,</p><p>Quick reminder that we are meeting at 6:30 PM downtown for our end-of-sprint dinner.</p>'
+            }
+          ]
+        },
+        {
+          id: 'demo-mail-17',
+          accountId: 'demo-acc-2',
+          folder: 'drafts',
+          label: 'Work',
+          sender: 'Draft',
+          senderEmail: 'elena@kinetix.vc',
+          avatarBg: 'bg-amber-600 text-white',
+          initials: 'DR',
+          subject: 'Re: DragonMail Series A Deck & Metrics',
+          snippet: 'Hi Elena, attaching our latest retention cohort numbers ahead of Tuesday’s call...',
+          time: 'Draft',
+          timestamp: days(1.5),
+          unread: false,
+          starred: false,
+          attachments: [],
+          thread: [
+            {
+              id: 'dt-17a',
+              sender: 'Draft',
+              email: 'alex@studio-north.io',
+              time: 'Saved in Demo Mode',
+              body: '<p>Hi Elena,</p><p>Attaching our latest D30 retention cohort numbers ahead of Tuesday’s walkthrough.</p>'
+            }
+          ]
+        },
+        {
+          id: 'demo-mail-18',
+          accountId: 'demo-acc-1',
+          folder: 'archive',
+          label: 'Finance',
+          sender: 'Apple',
+          senderEmail: 'no_reply@email.apple.com',
+          avatarBg: 'bg-zinc-700 text-white',
+          initials: 'AP',
+          subject: 'Your receipt from Apple — iCloud+ 2TB Plan',
+          snippet: 'Billed to Apple Pay • $9.99/month • Renews automatically.',
+          time: 'Nov 28',
+          timestamp: days(6),
+          unread: false,
+          starred: false,
+          attachments: [],
+          thread: [
+            {
+              id: 'dt-18a',
+              sender: 'Apple',
+              email: 'no_reply@email.apple.com',
+              time: 'Nov 28',
+              body: '<p>Thank you for your iCloud+ 2TB subscription ($9.99/month).</p>'
+            }
+          ]
+        },
+        {
+          id: 'demo-mail-19',
+          accountId: 'demo-acc-1',
+          folder: 'spam',
+          label: 'Primary',
+          sender: 'Cloud Rewards Dept',
+          senderEmail: 'claim@win-prizes-now.example',
+          avatarBg: 'bg-rose-700 text-white',
+          initials: 'CR',
+          subject: 'URGENT: Confirm your unclaimed loyalty points today!',
+          snippet: 'Click below within 24 hours to verify your account details and claim your reward...',
+          time: '3d ago',
+          timestamp: days(3.2),
+          unread: true,
+          starred: false,
+          attachments: [],
+          thread: [
+            {
+              id: 'dt-19a',
+              sender: 'Cloud Rewards Dept',
+              email: 'claim@win-prizes-now.example',
+              time: '3d ago',
+              body: '<p>This message was automatically filtered into Spam by DragonMail.</p>'
+            }
+          ]
+        },
+        {
+          id: 'demo-mail-20',
+          accountId: 'demo-acc-1',
+          folder: 'trash',
+          label: 'Primary',
+          sender: 'Old SaaS Promo',
+          senderEmail: 'marketing@legacytool.example',
+          avatarBg: 'bg-zinc-600 text-white',
+          initials: 'OS',
+          subject: 'Last chance: 40% off annual enterprise seats',
+          snippet: 'Offer expires at midnight — upgrade your workspace now...',
+          time: '5d ago',
+          timestamp: days(5),
+          unread: false,
+          starred: false,
+          attachments: [],
+          thread: [
+            {
+              id: 'dt-20a',
+              sender: 'Old SaaS Promo',
+              email: 'marketing@legacytool.example',
+              time: '5d ago',
+              body: '<p>Upgrade your workspace before midnight to lock in 40% off.</p>'
+            }
+          ]
+        }
+      ];
+
+      return { demoAccounts, demoEmails };
+    }
+
+    function launchDemoAccount() {
+      const { demoAccounts, demoEmails } = createDemoSeedData();
+      state.isDemoMode = true;
+      state.accounts = demoAccounts;
+      state.emails = demoEmails;
+      state.selectedAccountId = 'all';
+      state.currentFolder = 'inbox';
+      state.quickFilter = 'all';
+      state.searchQuery = '';
+      state.selectedIds.clear();
+      state.activeEmailId = null;
+
+      hideAuthScreen();
+      renderAll();
+      showToast('Demo Account active — resets when closed');
+    }
+
+    function exitDemoAccount() {
+      state.isDemoMode = false;
+      state.accounts = [];
+      state.emails = [];
+      state.selectedAccountId = 'all';
+      state.currentFolder = 'inbox';
+      state.quickFilter = 'all';
+      state.searchQuery = '';
+      state.selectedIds.clear();
+      state.activeEmailId = null;
+      state.undoStack = null;
+
+      closeDetailView();
+      closeAccountModal();
+      closeRightDrawer();
+
+      // Restore any real persisted accounts if the user had them before entering demo
+      loadPersistedState();
+      if (state.accounts.length > 0) {
+        hideAuthScreen();
+        renderAll();
+        showToast('Exited Demo — demo data cleared');
+      } else {
+        openAuthScreen(false);
+        showToast('Demo session closed & wiped');
+      }
+    }
+
     function loadPersistedState() {
+      if (state.isDemoMode) return;
       try {
         const savedAccounts = JSON.parse(localStorage.getItem(STORAGE_KEYS.ACCOUNTS) || '[]');
         const savedEmails = JSON.parse(localStorage.getItem(STORAGE_KEYS.EMAILS) || '[]');
@@ -1248,6 +1964,8 @@
     }
 
     function savePersistedState() {
+      // Never persist ephemeral demo account data to localStorage
+      if (state.isDemoMode) return;
       try {
         localStorage.setItem(STORAGE_KEYS.ACCOUNTS, JSON.stringify(state.accounts));
         localStorage.setItem(STORAGE_KEYS.EMAILS, JSON.stringify(state.emails));
@@ -1261,6 +1979,19 @@
     // 2B. AUTHENTICATION & ACCOUNT LOGIN FLOW
     // =========================================================================
     let selectedAuthProvider = 'Gmail';
+
+    function startAddAccountFlow() {
+      closeAccountModal();
+      closeRightDrawer();
+      if (state.isDemoMode) {
+        // Exit demo cleanly before adding a real account
+        state.isDemoMode = false;
+        state.accounts = [];
+        state.emails = [];
+        loadPersistedState();
+      }
+      openAuthScreen(state.accounts.length > 0);
+    }
 
     function openAuthScreen(allowCancel = false) {
       const authEl = document.getElementById('auth-screen');
@@ -1463,6 +2194,10 @@
       if (state.accounts.length === 0) {
         openAuthScreen(false);
         return;
+      }
+      const drawerDemoBanner = document.getElementById('drawer-demo-banner');
+      if (drawerDemoBanner) {
+        drawerDemoBanner.classList.toggle('hidden', !state.isDemoMode);
       }
       updateTopAccountUI();
       updateFilterChipsUI();
@@ -2036,6 +2771,10 @@
     }
 
     function openAccountModal() {
+      const modalDemoBanner = document.getElementById('modal-demo-banner');
+      if (modalDemoBanner) {
+        modalDemoBanner.classList.toggle('hidden', !state.isDemoMode);
+      }
       renderConnectedAccounts();
       const overlay = document.getElementById('account-overlay');
       const modal = document.getElementById('account-modal');
@@ -2127,6 +2866,10 @@
     }
 
     function removeAccount(accountId) {
+      if (state.isDemoMode) {
+        exitDemoAccount();
+        return;
+      }
       const removed = state.accounts.find((a) => a.id === accountId);
       state.accounts = state.accounts.filter((a) => a.id !== accountId);
       state.emails = state.emails.filter((m) => m.accountId !== accountId);
@@ -2149,6 +2892,10 @@
     }
 
     function signOutAllAccounts() {
+      if (state.isDemoMode) {
+        exitDemoAccount();
+        return;
+      }
       state.accounts = [];
       state.emails = [];
       state.selectedAccountId = 'all';

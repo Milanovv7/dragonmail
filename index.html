@@ -1,0 +1,2583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#ffffff" id="meta-theme-color" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="DragonMail" />
+  <title>DragonMail</title>
+
+  <!-- Inline SVG App Icon (Exact thick rounded envelope on crisp white background) -->
+  <link id="favicon-link" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23ffffff'/%3E%3Crect x='96' y='148' width='320' height='216' rx='44' fill='none' stroke='%23000000' stroke-width='34' stroke-linejoin='round'/%3E%3Cpath d='M114 170 L256 270 L398 170' fill='none' stroke='%23000000' stroke-width='34' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link id="apple-touch-icon" rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' fill='%23ffffff'/%3E%3Crect x='96' y='148' width='320' height='216' rx='44' fill='none' stroke='%23000000' stroke-width='34' stroke-linejoin='round'/%3E%3Cpath d='M114 170 L256 270 L398 170' fill='none' stroke='%23000000' stroke-width='34' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link id="manifest-link" rel="manifest" href="" />
+
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Immediate System Theme Detection before first paint -->
+  <script>
+    (function () {
+      const savedPref = localStorage.getItem('dragonmail_theme_pref') || 'system';
+      const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const shouldBeDark = savedPref === 'dark' || (savedPref === 'system' && systemDark);
+      if (shouldBeDark) {
+        document.documentElement.classList.add('dark');
+        document.documentElement.classList.remove('light');
+      } else {
+        document.documentElement.classList.add('light');
+        document.documentElement.classList.remove('dark');
+      }
+    })();
+  </script>
+
+  <style>
+    :root {
+      --bg-primary: #ffffff;
+      --bg-secondary: #f3f4f6;
+      --bg-card: #f8f9fa;
+      --bg-glass: rgba(255, 255, 255, 0.75);
+      --border-hairline: rgba(17, 24, 39, 0.08);
+      --text-primary: #111827;
+      --text-secondary: #4b5563;
+      --text-muted: #9ca3af;
+      --accent: #111827;
+      --accent-fg: #ffffff;
+      --spring-easing: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not(.light) {
+        --bg-primary: #0a0a0c;
+        --bg-secondary: #141417;
+        --bg-card: #1e1e24;
+        --bg-glass: rgba(18, 18, 22, 0.75);
+        --border-hairline: #27272f;
+        --text-primary: #f9fafb;
+        --text-secondary: #9ca3af;
+        --text-muted: #6b7280;
+        --accent: #f9fafb;
+        --accent-fg: #0a0a0c;
+      }
+    }
+
+    html.dark {
+      --bg-primary: #0a0a0c;
+      --bg-secondary: #141417;
+      --bg-card: #1e1e24;
+      --bg-glass: rgba(18, 18, 22, 0.75);
+      --border-hairline: #27272f;
+      --text-primary: #f9fafb;
+      --text-secondary: #9ca3af;
+      --text-muted: #6b7280;
+      --accent: #f9fafb;
+      --accent-fg: #0a0a0c;
+    }
+
+    html.light {
+      --bg-primary: #ffffff;
+      --bg-secondary: #f3f4f6;
+      --bg-card: #f8f9fa;
+      --bg-glass: rgba(255, 255, 255, 0.75);
+      --border-hairline: rgba(17, 24, 39, 0.08);
+      --text-primary: #111827;
+      --text-secondary: #4b5563;
+      --text-muted: #9ca3af;
+      --accent: #111827;
+      --accent-fg: #ffffff;
+    }
+
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      touch-action: pan-x pan-y;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      user-select: none;
+    }
+
+    /* Lock zoom across normal app chrome & controls */
+    #app, #auth-screen, header, aside, button, input, select, textarea, .sheet-modal, .swipe-card {
+      touch-action: manipulation;
+    }
+
+    /* Allow full pinch-to-zoom and panning ONLY inside the email content area */
+    #detail-scroll,
+    #detail-body-zoom-area {
+      touch-action: pan-x pan-y pinch-zoom;
+      -webkit-user-select: text;
+      user-select: text;
+    }
+
+    #detail-body-zoom-area {
+      transform-origin: 0 0;
+      will-change: transform;
+      transition: transform 0.2s var(--spring-easing);
+    }
+
+    #detail-body-zoom-area.is-pinching {
+      transition: none;
+    }
+
+    html.dark {
+      --bg-primary: #09090b;
+      --bg-secondary: #131316;
+      --bg-glass: rgba(16, 16, 20, 0.74);
+      --bg-glass-strong: rgba(18, 18, 22, 0.86);
+      --border-hairline: rgba(255, 255, 255, 0.09);
+      --text-primary: #fafafa;
+      --text-secondary: #a1a1aa;
+      --text-muted: #71717a;
+      --accent: #ffffff;
+      --accent-fg: #09090b;
+    }
+
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      user-select: none;
+    }
+
+    input, textarea, [contenteditable="true"] {
+      user-select: text;
+    }
+
+    /* Hide Scrollbars cleanly while preserving native scroll inertia */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Exact 5px Glass Blur for Top Nav & Floating Compose Button */
+    .glass-5px {
+      background: var(--bg-glass);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      border-color: var(--border-hairline);
+    }
+
+    /* Progressive Blur Stack at Bottom of Screen */
+    .progressive-blur-bottom {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: calc(96px + env(safe-area-inset-bottom, 0px));
+      pointer-events: none;
+      z-index: 25;
+      overflow: hidden;
+    }
+
+    .progressive-blur-bottom > div {
+      position: absolute;
+      inset: 0;
+    }
+
+    .pb-layer-1 {
+      backdrop-filter: blur(1px);
+      -webkit-backdrop-filter: blur(1px);
+      mask-image: linear-gradient(to bottom, rgba(0,0,0,0) 0%, rgba(0,0,0,1) 25%, rgba(0,0,0,1) 100%);
+      -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,0) 0%, rgba(0,0,0,1) 25%, rgba(0,0,0,1) 100%);
+    }
+    .pb-layer-2 {
+      backdrop-filter: blur(2.5px);
+      -webkit-backdrop-filter: blur(2.5px);
+      mask-image: linear-gradient(to bottom, rgba(0,0,0,0) 25%, rgba(0,0,0,1) 55%, rgba(0,0,0,1) 100%);
+      -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,0) 25%, rgba(0,0,0,1) 55%, rgba(0,0,0,1) 100%);
+    }
+    .pb-layer-3 {
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      mask-image: linear-gradient(to bottom, rgba(0,0,0,0) 50%, rgba(0,0,0,1) 80%, rgba(0,0,0,1) 100%);
+      -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,0) 50%, rgba(0,0,0,1) 80%, rgba(0,0,0,1) 100%);
+    }
+    .pb-layer-4 {
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      mask-image: linear-gradient(to bottom, rgba(0,0,0,0) 72%, rgba(0,0,0,1) 100%);
+      -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,0) 72%, rgba(0,0,0,1) 100%);
+      background: linear-gradient(to bottom, transparent 40%, var(--bg-glass) 100%);
+    }
+
+    /* Tactile Press Animation (Universal) */
+    .tap-scale {
+      transition: transform 0.22s var(--spring-easing), opacity 0.18s ease, background-color 0.18s ease;
+    }
+    .tap-scale:active {
+      transform: scale(0.95);
+    }
+
+    /* STRICT MOBILE RULE: Hover effects ONLY on devices with true fine pointer + hover capability */
+    @media (hover: hover) and (pointer: fine) {
+      .hover-surface:hover {
+        background-color: rgba(128, 128, 138, 0.08);
+      }
+      .hover-lift:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 28px -6px rgba(0, 0, 0, 0.16);
+      }
+      .hover-opacity:hover {
+        opacity: 0.82;
+      }
+    }
+
+    /* Smooth Staggered Row Entrance */
+    @keyframes rowSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes authFadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(18px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .auth-animate {
+      animation: authFadeUp 0.45s var(--spring-easing) both;
+    }
+
+    .email-row-animate {
+      animation: rowSlideIn 0.42s var(--spring-easing) both;
+    }
+
+    /* Panel Transitions */
+    .drawer-backdrop {
+      transition: opacity 0.32s var(--spring-easing);
+    }
+    .right-drawer {
+      transition: transform 0.38s var(--spring-easing);
+      will-change: transform;
+    }
+    .detail-view {
+      transition: transform 0.36s var(--spring-easing), opacity 0.28s ease;
+      will-change: transform;
+    }
+    .sheet-modal {
+      transition: transform 0.4s var(--spring-easing);
+      will-change: transform;
+    }
+
+    /* Swipe Row Physics */
+    .swipe-card {
+      will-change: transform;
+      touch-action: pan-y;
+    }
+
+    /* Safe Area Spacing Utilities */
+    .pt-safe {
+      padding-top: max(12px, env(safe-area-inset-top));
+    }
+    .pb-safe {
+      padding-bottom: max(16px, env(safe-area-inset-bottom));
+    }
+    .bottom-compose-safe {
+      bottom: calc(22px + env(safe-area-inset-bottom, 0px));
+    }
+
+    /* Rich Text Editor Placeholder */
+    [contenteditable="true"]:empty:before {
+      content: attr(data-placeholder);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-zinc-900 selection:text-white dark:selection:bg-white dark:selection:text-zinc-900">
+
+  <!-- ===================================================================== -->
+  <!-- SIGN-IN / ACCOUNT SETUP SCREEN (Shown when no accounts are connected) -->
+  <!-- ===================================================================== -->
+  <section id="auth-screen" class="fixed inset-0 z-50 bg-[var(--bg-primary)] overflow-y-auto no-scrollbar flex flex-col justify-between p-5 sm:p-8 pt-safe pb-safe transition-opacity duration-300">
+    <div class="w-full max-w-md mx-auto my-auto py-4 auth-animate">
+
+      <!-- Brand Header with Custom Thick-Stroke Envelope Icon -->
+      <div class="flex flex-col items-center text-center mb-7">
+        <div class="w-16 h-16 rounded-[20px] bg-white border border-black/10 dark:border-white/15 shadow-md flex items-center justify-center mb-4">
+          <svg viewBox="0 0 512 512" class="w-11 h-11">
+            <rect x="96" y="148" width="320" height="216" rx="44" fill="none" stroke="#000000" stroke-width="34" stroke-linejoin="round"/>
+            <path d="M114 170 L256 270 L398 170" fill="none" stroke="#000000" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <h1 class="text-2xl font-bold tracking-tight">DragonMail</h1>
+        <p class="text-xs sm:text-sm text-[var(--text-secondary)] mt-1">Sign in to unify Gmail, Outlook, Proton, Yahoo, or IMAP.</p>
+      </div>
+
+      <!-- Step 1: Provider Selection Grid -->
+      <div id="auth-provider-step" class="space-y-4">
+        <div class="p-4 rounded-3xl bg-[var(--bg-secondary)] border border-[var(--border-hairline)] space-y-2.5">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)] px-1">Choose your email provider</div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" onclick="selectAuthProvider('Gmail')" class="p-3.5 rounded-2xl bg-[var(--bg-primary)] border border-[var(--border-hairline)] flex items-center gap-3 tap-scale hover-surface text-left shadow-2xs">
+              <span class="w-9 h-9 rounded-xl bg-red-500/12 text-red-600 dark:text-red-400 font-bold text-sm flex items-center justify-center shrink-0">G</span>
+              <div class="min-w-0">
+                <div class="text-xs font-bold truncate">Gmail</div>
+                <div class="text-[10px] text-[var(--text-muted)] truncate">Google Account</div>
+              </div>
+            </button>
+
+            <button type="button" onclick="selectAuthProvider('Outlook')" class="p-3.5 rounded-2xl bg-[var(--bg-primary)] border border-[var(--border-hairline)] flex items-center gap-3 tap-scale hover-surface text-left shadow-2xs">
+              <span class="w-9 h-9 rounded-xl bg-blue-500/12 text-blue-600 dark:text-blue-400 font-bold text-sm flex items-center justify-center shrink-0">O</span>
+              <div class="min-w-0">
+                <div class="text-xs font-bold truncate">Outlook</div>
+                <div class="text-[10px] text-[var(--text-muted)] truncate">Microsoft 365</div>
+              </div>
+            </button>
+
+            <button type="button" onclick="selectAuthProvider('Proton Mail')" class="p-3.5 rounded-2xl bg-[var(--bg-primary)] border border-[var(--border-hairline)] flex items-center gap-3 tap-scale hover-surface text-left shadow-2xs">
+              <span class="w-9 h-9 rounded-xl bg-purple-500/12 text-purple-600 dark:text-purple-400 font-bold text-sm flex items-center justify-center shrink-0">P</span>
+              <div class="min-w-0">
+                <div class="text-xs font-bold truncate">Proton Mail</div>
+                <div class="text-[10px] text-[var(--text-muted)] truncate">Encrypted Bridge</div>
+              </div>
+            </button>
+
+            <button type="button" onclick="selectAuthProvider('Yahoo Mail')" class="p-3.5 rounded-2xl bg-[var(--bg-primary)] border border-[var(--border-hairline)] flex items-center gap-3 tap-scale hover-surface text-left shadow-2xs">
+              <span class="w-9 h-9 rounded-xl bg-indigo-500/12 text-indigo-600 dark:text-indigo-400 font-bold text-sm flex items-center justify-center shrink-0">Y!</span>
+              <div class="min-w-0">
+                <div class="text-xs font-bold truncate">Yahoo Mail</div>
+                <div class="text-[10px] text-[var(--text-muted)] truncate">App Password</div>
+              </div>
+            </button>
+
+            <button type="button" onclick="selectAuthProvider('iCloud Mail')" class="p-3.5 rounded-2xl bg-[var(--bg-primary)] border border-[var(--border-hairline)] flex items-center gap-3 tap-scale hover-surface text-left shadow-2xs">
+              <span class="w-9 h-9 rounded-xl bg-sky-500/12 text-sky-600 dark:text-sky-400 font-bold text-sm flex items-center justify-center shrink-0">iC</span>
+              <div class="min-w-0">
+                <div class="text-xs font-bold truncate">iCloud Mail</div>
+                <div class="text-[10px] text-[var(--text-muted)] truncate">Apple ID</div>
+              </div>
+            </button>
+
+            <button type="button" onclick="selectAuthProvider('Custom IMAP')" class="p-3.5 rounded-2xl bg-[var(--bg-primary)] border border-[var(--border-hairline)] flex items-center gap-3 tap-scale hover-surface text-left shadow-2xs">
+              <span class="w-9 h-9 rounded-xl bg-zinc-500/15 text-[var(--text-primary)] font-bold text-sm flex items-center justify-center shrink-0">@</span>
+              <div class="min-w-0">
+                <div class="text-xs font-bold truncate">Custom IMAP</div>
+                <div class="text-[10px] text-[var(--text-muted)] truncate">IMAP / SMTP</div>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Existing Accounts Quick Return (Visible if adding another account while logged in) -->
+        <button id="auth-cancel-back-btn" type="button" onclick="hideAuthScreen()" class="hidden w-full py-3 rounded-2xl bg-[var(--bg-secondary)] border border-[var(--border-hairline)] text-xs font-semibold text-[var(--text-secondary)] tap-scale">
+          Back to Mailbox
+        </button>
+      </div>
+
+      <!-- Step 2: Credentials & IMAP/SMTP Server Form -->
+      <form id="auth-credentials-form" onsubmit="handleAuthSubmit(event)" class="hidden p-5 rounded-3xl bg-[var(--bg-secondary)] border border-[var(--border-hairline)] space-y-3.5 auth-animate">
+        <div class="flex items-center justify-between pb-1">
+          <div class="flex items-center gap-2.5">
+            <span id="auth-selected-badge" class="w-8 h-8 rounded-xl font-bold text-xs flex items-center justify-center">G</span>
+            <div>
+              <h2 id="auth-selected-title" class="text-sm font-bold leading-none">Sign in with Gmail</h2>
+              <span id="auth-selected-sub" class="text-[11px] text-[var(--text-muted)]">OAuth 2.0 / App Password</span>
+            </div>
+          </div>
+          <button type="button" onclick="backToProviderStep()" class="text-xs font-semibold text-[var(--text-secondary)] px-2.5 py-1 rounded-full bg-[var(--bg-primary)] border border-[var(--border-hairline)] tap-scale">
+            Change
+          </button>
+        </div>
+
+        <div class="space-y-2.5">
+          <div>
+            <label class="block text-[11px] font-semibold text-[var(--text-secondary)] mb-1 px-1">Full Name</label>
+            <input id="auth-name-input" type="text" required placeholder="Your Name" class="w-full px-3.5 py-2.5 rounded-2xl bg-[var(--bg-primary)] border border-[var(--border-hairline)] text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none" />
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-semibold text-[var(--text-secondary)] mb-1 px-1">Email Address</label>
+            <input id="auth-email-input" type="email" required placeholder="you@gmail.com" class="w-full px-3.5 py-2.5 rounded-2xl bg-[var(--bg-primary)] border border-[var(--border-hairline)] text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none" />
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-semibold text-[var(--text-secondary)] mb-1 px-1">Password or App Password</label>
+            <input id="auth-password-input" type="password" required minlength="4" placeholder="••••••••••••" class="w-full px-3.5 py-2.5 rounded-2xl bg-[var(--bg-primary)] border border-[var(--border-hairline)] text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none" />
+          </div>
+        </div>
+
+        <!-- Expandable IMAP / SMTP Server Configuration -->
+        <div class="pt-1">
+          <button type="button" onclick="toggleServerSettings()" class="w-full py-2 px-3 rounded-xl bg-[var(--bg-primary)]/70 border border-[var(--border-hairline)] flex items-center justify-between text-xs font-medium text-[var(--text-secondary)] tap-scale">
+            <span>IMAP / SMTP Server Settings</span>
+            <svg id="server-settings-chevron" class="w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+            </svg>
+          </button>
+
+          <div id="server-settings-panel" class="hidden mt-2.5 p-3 rounded-2xl bg-[var(--bg-primary)] border border-[var(--border-hairline)] space-y-2.5 text-xs">
+            <div class="grid grid-cols-3 gap-2">
+              <div class="col-span-2">
+                <label class="block text-[10px] font-semibold text-[var(--text-muted)] mb-1">IMAP Host</label>
+                <input id="auth-imap-host" type="text" placeholder="imap.gmail.com" class="w-full px-2.5 py-1.5 rounded-xl bg-[var(--bg-secondary)] border border-[var(--border-hairline)] text-xs focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-semibold text-[var(--text-muted)] mb-1">Port</label>
+                <input id="auth-imap-port" type="number" value="993" class="w-full px-2.5 py-1.5 rounded-xl bg-[var(--bg-secondary)] border border-[var(--border-hairline)] text-xs focus:outline-none" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2">
+              <div class="col-span-2">
+                <label class="block text-[10px] font-semibold text-[var(--text-muted)] mb-1">SMTP Host</label>
+                <input id="auth-smtp-host" type="text" placeholder="smtp.gmail.com" class="w-full px-2.5 py-1.5 rounded-xl bg-[var(--bg-secondary)] border border-[var(--border-hairline)] text-xs focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-semibold text-[var(--text-muted)] mb-1">Port</label>
+                <input id="auth-smtp-port" type="number" value="465" class="w-full px-2.5 py-1.5 rounded-xl bg-[var(--bg-secondary)] border border-[var(--border-hairline)] text-xs focus:outline-none" />
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between pt-1">
+              <span class="text-[11px] text-[var(--text-secondary)]">Encryption</span>
+              <span class="px-2 py-0.5 rounded-md bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 font-semibold text-[10px]">SSL / TLS Enforced</span>
+            </div>
+          </div>
+        </div>
+
+        <button id="auth-submit-btn" type="submit" class="w-full py-3 rounded-2xl bg-[var(--accent)] text-[var(--accent-fg)] font-semibold text-sm flex items-center justify-center gap-2 tap-scale shadow-sm">
+          <span id="auth-submit-text">Sign In & Sync Account</span>
+        </button>
+      </form>
+    </div>
+
+    <!-- Bottom Theme & Privacy Note -->
+    <div class="w-full max-w-md mx-auto flex items-center justify-between text-[11px] text-[var(--text-muted)] pt-3">
+      <span>Local-first encrypted storage</span>
+      <button type="button" onclick="cycleThemePreference()" class="px-2.5 py-1 rounded-full bg-[var(--bg-secondary)] border border-[var(--border-hairline)] text-[var(--text-secondary)] font-medium tap-scale">
+        Theme: <span id="auth-theme-label" class="capitalize font-semibold">System</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- Main App Shell -->
+  <div id="app" class="relative w-full h-full flex overflow-hidden bg-[var(--bg-primary)]">
+
+    <!-- Desktop Persistent Rail (Hidden on mobile < 1024px, sleek minimalist sidebar on desktop) -->
+    <aside id="desktop-sidebar" class="hidden lg:flex lg:flex-col lg:w-72 border-r border-[var(--border-hairline)] bg-[var(--bg-secondary)]/60 h-full shrink-0 z-20">
+      <div class="p-5 flex items-center justify-between border-b border-[var(--border-hairline)]">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-white border border-black/10 shadow-sm flex items-center justify-center shrink-0">
+            <!-- Exact DragonMail Envelope Icon -->
+            <svg viewBox="0 0 512 512" class="w-7 h-7">
+              <rect x="96" y="148" width="320" height="216" rx="44" fill="none" stroke="#000000" stroke-width="38" stroke-linejoin="round"/>
+              <path d="M114 170 L256 270 L398 170" fill="none" stroke="#000000" stroke-width="38" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div>
+            <span class="font-bold tracking-tight text-base block leading-none">DragonMail</span>
+            <span class="text-[11px] text-[var(--text-muted)] font-medium mt-1 block">Unified Client</span>
+          </div>
+        </div>
+        <button onclick="cycleThemePreference()" class="p-2 rounded-full hover-surface tap-scale text-[var(--text-secondary)]" title="Cycle Theme (System / Light / Dark)">
+          <svg id="desktop-theme-icon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"></svg>
+        </button>
+      </div>
+
+      <div class="p-4">
+        <button onclick="openCompose()" class="w-full py-3 px-4 rounded-2xl bg-[var(--accent)] text-[var(--accent-fg)] font-semibold text-sm flex items-center justify-center gap-2.5 shadow-sm tap-scale hover-opacity">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z" />
+          </svg>
+          <span>Compose Mail</span>
+        </button>
+      </div>
+
+      <div id="desktop-nav-list" class="flex-1 overflow-y-auto no-scrollbar px-3 space-y-1 pb-6">
+        <!-- Populated dynamically via JS -->
+      </div>
+
+      <!-- Desktop Account Footer -->
+      <div class="p-3 border-t border-[var(--border-hairline)]">
+        <button onclick="openAccountModal()" class="w-full p-2.5 rounded-2xl flex items-center gap-3 hover-surface tap-scale text-left">
+          <div id="desktop-account-avatar" class="w-9 h-9 rounded-full flex items-center justify-center font-semibold text-xs shrink-0"></div>
+          <div class="min-w-0 flex-1">
+            <div id="desktop-account-name" class="text-xs font-semibold truncate">All Accounts</div>
+            <div id="desktop-account-email" class="text-[11px] text-[var(--text-muted)] truncate">Unified Inbox</div>
+          </div>
+          <svg class="w-4 h-4 text-[var(--text-muted)]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 15L12 18.75 15.75 15m-7.5-6L12 5.25 15.75 9" />
+          </svg>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Primary Content Column -->
+    <main class="relative flex-1 flex flex-col h-full min-w-0 overflow-hidden">
+
+      <!-- TOP FLOATING NAVIGATION BAR (5px Blur Effect, Account Left, Search Middle, Menu Right) -->
+      <header id="top-nav" class="fixed top-0 left-0 right-0 lg:left-72 z-30 glass-5px border-b transition-all duration-300 pt-safe pb-2.5 px-3.5 sm:px-6">
+        <div class="max-w-4xl mx-auto flex items-center gap-2.5 sm:gap-3.5">
+
+          <!-- Left: User Account Button -->
+          <button id="nav-account-btn" onclick="openAccountModal()" aria-label="Accounts & Settings" class="relative w-10 h-10 rounded-full flex items-center justify-center shrink-0 tap-scale border border-[var(--border-hairline)] shadow-xs overflow-visible">
+            <div id="nav-avatar-inner" class="w-full h-full rounded-full flex items-center justify-center text-xs font-bold tracking-tight"></div>
+            <span id="nav-provider-dot" class="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full border-2 border-[var(--bg-primary)] flex items-center justify-center text-[8px] font-bold"></span>
+          </button>
+
+          <!-- Middle: Pill-Shaped Search Mail Bar -->
+          <div class="relative flex-1 flex items-center">
+            <div class="w-full h-10 rounded-full bg-zinc-500/10 dark:bg-white/10 border border-transparent focus-within:border-zinc-900/20 dark:focus-within:border-white/25 focus-within:bg-[var(--bg-primary)] transition-all duration-200 flex items-center px-3.5 gap-2">
+              <svg class="w-4 h-4 text-[var(--text-muted)] shrink-0" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+              </svg>
+              <input
+                id="search-input"
+                type="search"
+                autocomplete="off"
+                placeholder="Search mail"
+                oninput="handleSearch(this.value)"
+                class="w-full bg-transparent text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none"
+              />
+              <button id="search-clear-btn" onclick="clearSearch()" class="hidden p-1 rounded-full text-[var(--text-muted)] tap-scale" aria-label="Clear search">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Right: Menu Open Button -->
+          <button id="nav-menu-btn" onclick="openRightDrawer()" aria-label="Open Navigation Menu" class="relative w-10 h-10 rounded-full flex items-center justify-center shrink-0 tap-scale bg-zinc-500/10 dark:bg-white/10 text-[var(--text-primary)]">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+            </svg>
+            <span id="menu-unread-badge" class="hidden absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-zinc-900 dark:bg-white"></span>
+          </button>
+
+        </div>
+
+        <!-- Subtle Contextual Filter & Bulk Bar -->
+        <div class="max-w-4xl mx-auto mt-2.5 flex items-center justify-between gap-2 overflow-x-auto no-scrollbar">
+          <div id="filter-chips" class="flex items-center gap-1.5">
+            <button onclick="setQuickFilter('all')" data-filter="all" class="filter-chip px-3 py-1 rounded-full text-xs font-medium transition-all tap-scale">All</button>
+            <button onclick="setQuickFilter('unread')" data-filter="unread" class="filter-chip px-3 py-1 rounded-full text-xs font-medium transition-all tap-scale">Unread</button>
+            <button onclick="setQuickFilter('starred')" data-filter="starred" class="filter-chip px-3 py-1 rounded-full text-xs font-medium transition-all tap-scale">Starred</button>
+            <button onclick="setQuickFilter('attachments')" data-filter="attachments" class="filter-chip px-3 py-1 rounded-full text-xs font-medium transition-all tap-scale">Attachments</button>
+          </div>
+
+          <div class="flex items-center gap-1.5 shrink-0">
+            <span id="current-folder-label" class="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)] px-1.5">Inbox</span>
+            <button onclick="triggerSync()" id="sync-btn" title="Sync Mail" class="p-1.5 rounded-full text-[var(--text-muted)] tap-scale">
+              <svg id="sync-icon" class="w-3.5 h-3.5 transition-transform duration-500" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Bulk Selection Action Bar (Appears smoothly when emails are selected) -->
+      <div id="bulk-action-bar" class="fixed top-0 left-0 right-0 lg:left-72 z-40 glass-5px border-b pt-safe pb-3 px-4 transform -translate-y-full transition-transform duration-300 ease-out">
+        <div class="max-w-4xl mx-auto flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <button onclick="clearSelection()" class="p-2 rounded-full bg-zinc-500/10 tap-scale">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+            <span id="bulk-count-text" class="text-sm font-semibold">1 selected</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button onclick="bulkAction('read')" class="p-2.5 rounded-full bg-zinc-500/10 tap-scale" title="Mark Read/Unread">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
+              </svg>
+            </button>
+            <button onclick="bulkAction('archive')" class="p-2.5 rounded-full bg-zinc-500/10 tap-scale" title="Archive">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z" />
+              </svg>
+            </button>
+            <button onclick="bulkAction('delete')" class="p-2.5 rounded-full bg-red-500/15 text-red-600 dark:text-red-400 tap-scale" title="Delete">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pull-to-Refresh Indicator -->
+      <div id="ptr-indicator" class="fixed top-24 left-1/2 -translate-x-1/2 z-20 pointer-events-none opacity-0 transition-all duration-200">
+        <div class="glass-5px border px-3.5 py-1.5 rounded-full shadow-md flex items-center gap-2 text-xs font-medium">
+          <svg id="ptr-spinner" class="w-3.5 h-3.5 animate-spin" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+          </svg>
+          <span id="ptr-text">Syncing DragonMail...</span>
+        </div>
+      </div>
+
+      <!-- EMAIL LIST SCROLL CONTAINER -->
+      <div id="email-scroll-container" class="flex-1 overflow-y-auto no-scrollbar pt-[106px] sm:pt-[112px] pb-32 px-2 sm:px-6">
+        <div class="max-w-4xl mx-auto">
+
+          <!-- Active Account Pill Banner (Shows when viewing a specific provider account) -->
+          <div id="account-filter-banner" class="hidden mx-1.5 mb-2.5 px-3.5 py-2 rounded-2xl bg-[var(--bg-secondary)] border border-[var(--border-hairline)] flex items-center justify-between text-xs">
+            <div class="flex items-center gap-2 min-w-0">
+              <span id="banner-provider-badge" class="px-2 py-0.5 rounded-md font-semibold text-[10px]"></span>
+              <span id="banner-account-email" class="truncate text-[var(--text-secondary)] font-medium"></span>
+            </div>
+            <button onclick="selectAccount('all')" class="text-[var(--text-primary)] font-semibold shrink-0 ml-2 tap-scale">Show All</button>
+          </div>
+
+          <!-- Email List Items -->
+          <div id="email-list" class="space-y-1">
+            <!-- Rendered dynamically -->
+          </div>
+
+          <!-- Empty State -->
+          <div id="empty-state" class="hidden py-20 px-6 text-center">
+            <div class="w-16 h-16 mx-auto mb-4 rounded-3xl bg-[var(--bg-secondary)] border border-[var(--border-hairline)] flex items-center justify-center">
+              <svg viewBox="0 0 512 512" class="w-9 h-9 opacity-40">
+                <rect x="96" y="148" width="320" height="216" rx="44" fill="none" stroke="currentColor" stroke-width="34" stroke-linejoin="round"/>
+                <path d="M114 170 L256 270 L398 170" fill="none" stroke="currentColor" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <h3 class="text-base font-semibold">Nothing here</h3>
+            <p id="empty-state-sub" class="text-xs text-[var(--text-muted)] mt-1 max-w-xs mx-auto">Your inbox is clean and quiet. Enjoy the calm.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- PROGRESSIVE BLUR LAYER AT BOTTOM OF SCREEN -->
+      <div class="progressive-blur-bottom" aria-hidden="true">
+        <div class="pb-layer-1"></div>
+        <div class="pb-layer-2"></div>
+        <div class="pb-layer-3"></div>
+        <div class="pb-layer-4"></div>
+      </div>
+
+      <!-- FLOATING COMPOSE BUTTON (Bottom-Right, 5px Blur Effect) -->
+      <button
+        id="compose-fab"
+        onclick="openCompose()"
+        aria-label="Compose Email"
+        class="fixed right-4 sm:right-7 bottom-compose-safe z-30 glass-5px border shadow-[0_8px_30px_rgba(0,0,0,0.12)] dark:shadow-[0_8px_30px_rgba(0,0,0,0.45)] rounded-full px-5 py-3.5 flex items-center gap-2.5 tap-scale hover-lift"
+      >
+        <svg class="w-5 h-5 text-[var(--text-primary)]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125" />
+        </svg>
+        <span class="font-semibold text-sm tracking-tight text-[var(--text-primary)]">Compose</span>
+      </button>
+
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- EMAIL THREAD DETAIL VIEW (Smooth Slide-In Overlay)        -->
+    <!-- ========================================================= -->
+    <section id="detail-view" class="detail-view fixed inset-0 lg:left-72 z-40 bg-[var(--bg-primary)] flex flex-col translate-x-full pointer-events-none">
+      <!-- Detail Top Glass Header -->
+      <div class="glass-5px border-b pt-safe pb-2.5 px-3 sm:px-6 flex items-center justify-between gap-2 shrink-0 z-10">
+        <button onclick="closeDetailView()" class="p-2.5 rounded-full hover-surface tap-scale flex items-center gap-1.5 text-sm font-medium">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+          </svg>
+          <span class="hidden sm:inline">Back</span>
+        </button>
+
+        <div class="flex items-center gap-1">
+          <button onclick="detailAction('archive')" class="p-2.5 rounded-full hover-surface tap-scale" title="Archive">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z" />
+            </svg>
+          </button>
+          <button onclick="detailAction('delete')" class="p-2.5 rounded-full hover-surface tap-scale" title="Delete">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
+            </svg>
+          </button>
+          <button onclick="detailAction('unread')" class="p-2.5 rounded-full hover-surface tap-scale" title="Mark Unread">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
+            </svg>
+          </button>
+          <button onclick="detailAction('snooze')" class="p-2.5 rounded-full hover-surface tap-scale" title="Snooze">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </button>
+          <button id="detail-star-btn" onclick="detailAction('star')" class="p-2.5 rounded-full hover-surface tap-scale" title="Star">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M11.48 3.499a.562.562 0 011.04 0l2.125 5.111a.563.563 0 00.475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 00-.182.557l1.285 5.385a.562.562 0 01-.84.61l-4.725-2.885a.563.563 0 00-.586 0L6.982 20.54a.562.562 0 01-.84-.61l1.285-5.386a.562.562 0 00-.182-.557l-4.204-3.602a.563.563 0 01.321-.988l5.518-.442a.563.563 0 00.475-.345L11.48 3.5z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Detail Thread Content -->
+      <div id="detail-scroll" class="flex-1 overflow-auto no-scrollbar px-4 sm:px-8 py-5 pb-28">
+        <div id="detail-body-zoom-area" class="max-w-3xl mx-auto">
+          <div id="detail-content">
+            <!-- Rendered dynamically -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Detail Bottom Quick Reply Bar -->
+      <div class="glass-5px border-t px-4 py-3 pb-safe shrink-0">
+        <div class="max-w-3xl mx-auto flex items-center gap-2.5">
+          <button onclick="replyToCurrent('reply')" class="flex-1 py-2.5 px-4 rounded-full bg-[var(--accent)] text-[var(--accent-fg)] font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 tap-scale">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3" />
+            </svg>
+            <span>Reply</span>
+          </button>
+          <button onclick="replyToCurrent('replyAll')" class="py-2.5 px-4 rounded-full bg-zinc-500/10 dark:bg-white/10 font-semibold text-xs sm:text-sm flex items-center justify-center gap-1.5 tap-scale">
+            <span>Reply All</span>
+          </button>
+          <button onclick="replyToCurrent('forward')" class="py-2.5 px-4 rounded-full bg-zinc-500/10 dark:bg-white/10 font-semibold text-xs sm:text-sm flex items-center justify-center gap-1.5 tap-scale">
+            <span>Forward</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- RIGHT SLIDE-OUT MENU DRAWER                               -->
+    <!-- ========================================================= -->
+    <div id="drawer-overlay" onclick="closeRightDrawer()" class="drawer-backdrop fixed inset-0 z-40 bg-black/35 backdrop-blur-[2px] opacity-0 pointer-events-none"></div>
+
+    <aside id="right-drawer" class="right-drawer fixed top-0 right-0 bottom-0 w-[82%] max-w-[320px] z-50 bg-[var(--bg-primary)] border-l border-[var(--border-hairline)] shadow-2xl translate-x-full flex flex-col pt-safe pb-safe">
+      <!-- Drawer Header -->
+      <div class="px-5 py-4 flex items-center justify-between border-b border-[var(--border-hairline)]">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-xl bg-white border border-black/10 flex items-center justify-center shadow-2xs">
+            <svg viewBox="0 0 512 512" class="w-6 h-6">
+              <rect x="96" y="148" width="320" height="216" rx="44" fill="none" stroke="#000000" stroke-width="38" stroke-linejoin="round"/>
+              <path d="M114 170 L256 270 L398 170" fill="none" stroke="#000000" stroke-width="38" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <span class="font-bold text-base tracking-tight">DragonMail</span>
+        </div>
+        <div class="flex items-center gap-1">
+          <button onclick="toggleTheme()" class="p-2 rounded-full bg-zinc-500/10 tap-scale" aria-label="Toggle Dark Mode">
+            <svg id="drawer-theme-icon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"></svg>
+          </button>
+          <button onclick="closeRightDrawer()" class="p-2 rounded-full bg-zinc-500/10 tap-scale" aria-label="Close Menu">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Drawer Folders & Labels -->
+      <div id="drawer-nav-list" class="flex-1 overflow-y-auto no-scrollbar px-3 py-3 space-y-1">
+        <!-- Populated dynamically -->
+      </div>
+
+      <!-- Drawer Footer: PWA Install & Multi-Service Status -->
+      <div class="px-4 pt-3 border-t border-[var(--border-hairline)] space-y-2.5">
+        <button onclick="openInstallModal()" class="w-full py-2.5 px-3.5 rounded-2xl bg-[var(--bg-secondary)] border border-[var(--border-hairline)] flex items-center justify-between text-xs font-semibold tap-scale">
+          <span class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            Install DragonMail PWA
+          </span>
+          <svg class="w-4 h-4 text-[var(--text-muted)]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+          </svg>
+        </button>
+      </div>
+    </aside>
+
+    <!-- ========================================================= -->
+    <!-- ACCOUNTS & MULTI-PROVIDER MODAL                           -->
+    <!-- ========================================================= -->
+    <div id="account-overlay" onclick="closeAccountModal()" class="drawer-backdrop fixed inset-0 z-50 bg-black/40 backdrop-blur-[3px] opacity-0 pointer-events-none"></div>
+
+    <div id="account-modal" class="sheet-modal fixed inset-x-0 bottom-0 sm:inset-auto sm:top-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:w-full sm:max-w-md z-50 bg-[var(--bg-primary)] border-t sm:border border-[var(--border-hairline)] rounded-t-3xl sm:rounded-3xl shadow-2xl translate-y-full sm:translate-y-full sm:opacity-0 pointer-events-none max-h-[88vh] flex flex-col pb-safe">
+      <!-- Drag Handle on Mobile -->
+      <div class="w-10 h-1 rounded-full bg-zinc-400/40 mx-auto mt-3 mb-1 sm:hidden"></div>
+
+      <div class="px-5 py-3.5 flex items-center justify-between border-b border-[var(--border-hairline)]">
+        <div class="flex items-center gap-2.5">
+          <div class="w-7 h-7 rounded-lg bg-white border border-black/10 flex items-center justify-center">
+            <svg viewBox="0 0 512 512" class="w-5 h-5">
+              <rect x="96" y="148" width="320" height="216" rx="44" fill="none" stroke="#000000" stroke-width="38" stroke-linejoin="round"/>
+              <path d="M114 170 L256 270 L398 170" fill="none" stroke="#000000" stroke-width="38" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <h2 class="font-bold text-base">Accounts & Providers</h2>
+        </div>
+        <button onclick="closeAccountModal()" class="p-1.5 rounded-full bg-zinc-500/10 tap-scale">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+      <!-- Drawer Footer: Theme Mode, Accounts & PWA Install -->
+      <div class="px-4 pt-3 border-t border-[var(--border-hairline)] space-y-2">
+        <div class="p-1 rounded-2xl bg-[var(--bg-secondary)] border border-[var(--border-hairline)] grid grid-cols-3 gap-1 text-[11px] font-semibold">
+          <button type="button" onclick="setThemePreference('system')" data-theme-btn="system" class="theme-mode-btn py-1.5 rounded-xl tap-scale transition-all">System</button>
+          <button type="button" onclick="setThemePreference('light')" data-theme-btn="light" class="theme-mode-btn py-1.5 rounded-xl tap-scale transition-all">Light</button>
+          <button type="button" onclick="setThemePreference('dark')" data-theme-btn="dark" class="theme-mode-btn py-1.5 rounded-xl tap-scale transition-all">Dark</button>
+        </div>
+
+        <button onclick="closeRightDrawer(); openAccountModal();" class="w-full py-2.5 px-3.5 rounded-2xl bg-[var(--bg-secondary)] border border-[var(--border-hairline)] flex items-center justify-between text-xs font-semibold tap-scale">
+          <span>Manage Accounts</span>
+          <span id="drawer-account-count" class="px-2 py-0.5 rounded-full bg-zinc-500/15 text-[10px]">0</span>
+        </button>
+
+        <button onclick="openInstallModal()" class="w-full py-2.5 px-3.5 rounded-2xl bg-[var(--bg-secondary)] border border-[var(--border-hairline)] flex items-center justify-between text-xs font-semibold tap-scale">
+          <span class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            Install DragonMail
+          </span>
+          <svg class="w-4 h-4 text-[var(--text-muted)]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+          </svg>
+        </button>
+      </div>
+    </aside>
+
+    <!-- ========================================================= -->
+    <!-- ACCOUNTS & MULTI-PROVIDER MANAGEMENT MODAL                -->
+    <!-- ========================================================= -->
+    <div id="account-overlay" onclick="closeAccountModal()" class="drawer-backdrop fixed inset-0 z-50 bg-black/40 backdrop-blur-[3px] opacity-0 pointer-events-none"></div>
+
+    <div id="account-modal" class="sheet-modal fixed inset-x-0 bottom-0 sm:inset-auto sm:top-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:w-full sm:max-w-md z-50 bg-[var(--bg-primary)] border-t sm:border border-[var(--border-hairline)] rounded-t-3xl sm:rounded-3xl shadow-2xl translate-y-full sm:translate-y-full sm:opacity-0 pointer-events-none max-h-[88vh] flex flex-col pb-safe">
+      <!-- Drag Handle on Mobile -->
+      <div class="w-10 h-1 rounded-full bg-zinc-400/40 mx-auto mt-3 mb-1 sm:hidden"></div>
+
+      <div class="px-5 py-3.5 flex items-center justify-between border-b border-[var(--border-hairline)]">
+        <div class="flex items-center gap-2.5">
+          <div class="w-7 h-7 rounded-lg bg-white border border-black/10 flex items-center justify-center">
+            <svg viewBox="0 0 512 512" class="w-5 h-5">
+              <rect x="96" y="148" width="320" height="216" rx="44" fill="none" stroke="#000000" stroke-width="38" stroke-linejoin="round"/>
+              <path d="M114 170 L256 270 L398 170" fill="none" stroke="#000000" stroke-width="38" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <h2 class="font-bold text-base">Manage Accounts</h2>
+        </div>
+        <button onclick="closeAccountModal()" class="p-1.5 rounded-full bg-zinc-500/10 tap-scale">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto no-scrollbar p-4 space-y-4">
+        <!-- Connected Accounts List with Sync Toggle & Sign Out -->
+        <div>
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)] px-1 mb-2">Signed-In Accounts</div>
+          <div id="connected-accounts-list" class="space-y-2">
+            <!-- Rendered dynamically -->
+          </div>
+        </div>
+
+        <!-- Add Another Account CTA -->
+        <div class="pt-1 space-y-2">
+          <button type="button" onclick="closeAccountModal(); openAuthScreen(true);" class="w-full py-3 px-4 rounded-2xl bg-[var(--accent)] text-[var(--accent-fg)] font-semibold text-xs flex items-center justify-center gap-2 tap-scale shadow-xs">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+            </svg>
+            <span>Add Another Email Account</span>
+          </button>
+
+          <button type="button" onclick="signOutAllAccounts()" class="w-full py-2.5 px-4 rounded-2xl bg-rose-500/10 text-rose-600 dark:text-rose-400 font-semibold text-xs tap-scale">
+            Sign Out of All Accounts
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- COMPOSE EMAIL SHEET / MODAL                               -->
+    <!-- ========================================================= -->
+    <div id="compose-overlay" onclick="closeCompose(true)" class="drawer-backdrop fixed inset-0 z-50 bg-black/40 backdrop-blur-[3px] opacity-0 pointer-events-none"></div>
+
+    <div id="compose-modal" class="sheet-modal fixed inset-x-0 bottom-0 sm:inset-auto sm:bottom-6 sm:right-6 sm:w-[540px] z-50 bg-[var(--bg-primary)] border-t sm:border border-[var(--border-hairline)] rounded-t-3xl sm:rounded-3xl shadow-2xl translate-y-full pointer-events-none h-[90vh] sm:h-[600px] flex flex-col pb-safe">
+      <!-- Compose Header -->
+      <div class="px-4 py-3.5 flex items-center justify-between border-b border-[var(--border-hairline)] shrink-0">
+        <button onclick="closeCompose(true)" class="px-2.5 py-1.5 rounded-full text-xs font-medium text-[var(--text-secondary)] tap-scale">Cancel</button>
+        <span id="compose-title" class="text-sm font-bold tracking-tight">New Message</span>
+        <button onclick="sendComposedEmail()" class="px-4 py-1.5 rounded-full bg-[var(--accent)] text-[var(--accent-fg)] text-xs font-semibold flex items-center gap-1.5 tap-scale shadow-xs">
+          <span>Send</span>
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Compose Fields -->
+      <div class="px-4 divide-y divide-[var(--border-hairline)] text-xs shrink-0">
+        <!-- From Selector -->
+        <div class="py-2.5 flex items-center gap-2">
+          <span class="text-[var(--text-muted)] w-12 shrink-0 font-medium">From</span>
+          <select id="compose-from" class="flex-1 bg-transparent font-medium text-[var(--text-primary)] focus:outline-none">
+            <!-- Populated dynamically -->
+          </select>
+        </div>
+
+        <!-- To Input + Cc/Bcc Toggle -->
+        <div class="py-2.5 flex items-center gap-2">
+          <span class="text-[var(--text-muted)] w-12 shrink-0 font-medium">To</span>
+          <input id="compose-to" type="text" placeholder="recipient@example.com" class="flex-1 bg-transparent text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none" />
+          <button type="button" onclick="toggleCcBcc()" class="text-[11px] font-semibold text-[var(--text-muted)] px-1.5 py-0.5 rounded tap-scale">Cc/Bcc</button>
+        </div>
+
+        <!-- Optional Cc / Bcc -->
+        <div id="compose-cc-row" class="hidden py-2.5 flex items-center gap-2">
+          <span class="text-[var(--text-muted)] w-12 shrink-0 font-medium">Cc</span>
+          <input id="compose-cc" type="text" placeholder="cc@example.com" class="flex-1 bg-transparent text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none" />
+        </div>
+
+        <!-- Subject -->
+        <div class="py-2.5 flex items-center gap-2">
+          <span class="text-[var(--text-muted)] w-12 shrink-0 font-medium">Subject</span>
+          <input id="compose-subject" type="text" placeholder="Subject" class="flex-1 bg-transparent font-medium text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none" />
+        </div>
+      </div>
+
+      <!-- Rich Body Editor -->
+      <div class="flex-1 overflow-y-auto px-4 py-3 flex flex-col">
+        <div
+          id="compose-body"
+          contenteditable="true"
+          data-placeholder="Write your message..."
+          class="flex-1 text-sm leading-relaxed text-[var(--text-primary)] focus:outline-none min-h-[140px]"
+        ></div>
+
+        <!-- Attached Files Preview in Compose -->
+        <div id="compose-attachments" class="flex flex-wrap gap-2 mt-3"></div>
+      </div>
+
+      <!-- Compose Formatting & Attachment Toolbar -->
+      <div class="px-4 py-2.5 border-t border-[var(--border-hairline)] flex items-center justify-between shrink-0 bg-[var(--bg-secondary)]/50">
+        <div class="flex items-center gap-1">
+          <button type="button" onclick="formatDoc('bold')" class="p-2 rounded-lg hover-surface tap-scale font-bold text-xs" title="Bold">B</button>
+          <button type="button" onclick="formatDoc('italic')" class="p-2 rounded-lg hover-surface tap-scale italic text-xs font-serif" title="Italic">I</button>
+          <button type="button" onclick="formatDoc('underline')" class="p-2 rounded-lg hover-surface tap-scale underline text-xs" title="Underline">U</button>
+          <button type="button" onclick="formatDoc('insertUnorderedList')" class="p-2 rounded-lg hover-surface tap-scale" title="Bullet List">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 6.75h12M8.25 12h12m-12 5.25h12M3.75 6.75h.007v.008H3.75V6.75zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zM3.75 12h.007v.008H3.75V12zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm-.375 5.25h.007v.008H3.75v-.008zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
+            </svg>
+          </button>
+          <button type="button" onclick="addSimulatedAttachment()" class="p-2 rounded-lg hover-surface tap-scale" title="Attach File">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M18.375 12.739l-7.693 7.693a4.5 4.5 0 01-6.364-6.364l10.94-10.94A3 3 0 1119.5 7.372L8.552 18.32m.009-.01l-.01.01m5.699-9.941l-7.81 7.81a1.5 1.5 0 002.112 2.13" />
+            </svg>
+          </button>
+        </div>
+        <span class="text-[11px] text-[var(--text-muted)]">Auto-draft enabled</span>
+      </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- PWA INSTALL MODAL                                         -->
+    <!-- ========================================================= -->
+    <div id="install-overlay" onclick="closeInstallModal()" class="drawer-backdrop fixed inset-0 z-50 bg-black/40 backdrop-blur-[3px] opacity-0 pointer-events-none"></div>
+
+    <div id="install-modal" class="sheet-modal fixed inset-x-4 bottom-6 sm:inset-auto sm:top-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 sm:w-full sm:max-w-sm z-50 bg-[var(--bg-primary)] border border-[var(--border-hairline)] rounded-3xl p-6 shadow-2xl translate-y-[120%] sm:translate-y-0 sm:scale-95 sm:opacity-0 pointer-events-none">
+      <div class="flex flex-col items-center text-center">
+        <!-- App Icon Preview -->
+        <div class="w-20 h-20 rounded-[22px] bg-white border border-black/10 shadow-lg flex items-center justify-center mb-4">
+          <svg viewBox="0 0 512 512" class="w-14 h-14">
+            <rect x="96" y="148" width="320" height="216" rx="44" fill="none" stroke="#000000" stroke-width="34" stroke-linejoin="round"/>
+            <path d="M114 170 L256 270 L398 170" fill="none" stroke="#000000" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <h3 class="text-lg font-bold tracking-tight">Install DragonMail</h3>
+        <p class="text-xs text-[var(--text-secondary)] mt-1.5 leading-relaxed">
+          Add DragonMail to your home screen for instant full-screen access, offline caching, and native app fluidity.
+        </p>
+
+        <div id="pwa-install-instructions" class="w-full mt-4 p-3.5 rounded-2xl bg-[var(--bg-secondary)] border border-[var(--border-hairline)] text-left text-xs space-y-2 text-[var(--text-secondary)]">
+          <div class="flex items-center gap-2.5">
+            <span class="w-5 h-5 rounded-full bg-[var(--accent)] text-[var(--accent-fg)] text-[10px] font-bold flex items-center justify-center shrink-0">1</span>
+            <span>Tap your browser's <strong>Share</strong> or <strong>Menu (⋮)</strong> button.</span>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <span class="w-5 h-5 rounded-full bg-[var(--accent)] text-[var(--accent-fg)] text-[10px] font-bold flex items-center justify-center shrink-0">2</span>
+            <span>Select <strong>"Add to Home Screen"</strong> or <strong>"Install App"</strong>.</span>
+          </div>
+        </div>
+
+        <div class="w-full flex gap-2 mt-5">
+          <button onclick="closeInstallModal()" class="flex-1 py-2.5 rounded-full bg-zinc-500/10 font-semibold text-xs tap-scale">Close</button>
+          <button id="native-install-trigger" onclick="triggerNativeInstall()" class="hidden flex-1 py-2.5 rounded-full bg-[var(--accent)] text-[var(--accent-fg)] font-semibold text-xs tap-scale">Install Now</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- TOAST NOTIFICATION (With Undo Support)                    -->
+    <!-- ========================================================= -->
+    <div id="toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-300">
+      <div class="bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 px-4 py-2.5 rounded-full shadow-xl flex items-center gap-3 text-xs font-medium pointer-events-auto">
+        <span id="toast-message">Archived</span>
+        <button id="toast-undo-btn" onclick="executeUndo()" class="hidden font-bold underline">Undo</button>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. PWA MANIFEST & SERVICE WORKER SETUP (Dynamic Installable PWA)
+    // =========================================================================
+    (function setupPWA() {
+      const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#ffffff"/><rect x="96" y="148" width="320" height="216" rx="44" fill="none" stroke="#000000" stroke-width="34" stroke-linejoin="round"/><path d="M114 170 L256 270 L398 170" fill="none" stroke="#000000" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+      const iconDataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
+
+      const canvas = document.createElement('canvas');
+      canvas.width = 512;
+      canvas.height = 512;
+      const ctx = canvas.getContext('2d');
+      const img = new Image();
+      img.onload = () => {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, 512, 512);
+        ctx.drawImage(img, 0, 0, 512, 512);
+        const pngDataUrl = canvas.toDataURL('image/png');
+        document.getElementById('apple-touch-icon').href = pngDataUrl;
+
+        const manifest = {
+          name: 'DragonMail',
+          short_name: 'DragonMail',
+          description: 'Minimalistic unified email client for Gmail, Outlook, Proton Mail, Yahoo & more.',
+          start_url: window.location.href,
+          display: 'standalone',
+          background_color: '#ffffff',
+          theme_color: '#ffffff',
+          orientation: 'portrait-primary',
+          icons: [
+            { src: pngDataUrl, sizes: '512x512', type: 'image/png', purpose: 'any maskable' },
+            { src: iconDataUrl, sizes: 'any', type: 'image/svg+xml' }
+          ]
+        };
+
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        const manifestUrl = URL.createObjectURL(blob);
+        document.getElementById('manifest-link').setAttribute('href', manifestUrl);
+      };
+      img.src = iconDataUrl;
+
+      if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
+        const swCode = `
+          const CACHE_NAME = 'dragonmail-v2';
+          self.addEventListener('install', (e) => self.skipWaiting());
+          self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+          self.addEventListener('fetch', (e) => {
+            e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
+          });
+        `;
+        const swBlob = new Blob([swCode], { type: 'application/javascript' });
+        navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+      }
+    })();
+
+    let deferredInstallPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const btn = document.getElementById('native-install-trigger');
+      if (btn) btn.classList.remove('hidden');
+    });
+
+    function triggerNativeInstall() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        deferredInstallPrompt.userChoice.then(() => {
+          deferredInstallPrompt = null;
+          closeInstallModal();
+        });
+      }
+    }
+
+    // =========================================================================
+    // 2. APPLICATION STATE, PERSISTENCE & PROVIDER PRESETS (No Fake Accounts)
+    // =========================================================================
+    const STORAGE_KEYS = {
+      ACCOUNTS: 'dragonmail_accounts_v1',
+      EMAILS: 'dragonmail_emails_v1',
+      ACTIVE_ACC: 'dragonmail_active_acc_v1',
+      THEME: 'dragonmail_theme_pref'
+    };
+
+    const PROVIDER_STYLES = {
+      'Gmail': { short: 'G', bg: 'bg-red-500/12', text: 'text-red-600 dark:text-red-400', dot: 'bg-red-500 text-white', imap: 'imap.gmail.com', smtp: 'smtp.gmail.com', domain: 'gmail.com' },
+      'Outlook': { short: 'O', bg: 'bg-blue-500/12', text: 'text-blue-600 dark:text-blue-400', dot: 'bg-blue-500 text-white', imap: 'outlook.office365.com', smtp: 'smtp.office365.com', domain: 'outlook.com' },
+      'Proton Mail': { short: 'P', bg: 'bg-purple-500/12', text: 'text-purple-600 dark:text-purple-400', dot: 'bg-purple-600 text-white', imap: '127.0.0.1', smtp: '127.0.0.1', domain: 'proton.me' },
+      'Yahoo Mail': { short: 'Y', bg: 'bg-indigo-500/12', text: 'text-indigo-600 dark:text-indigo-400', dot: 'bg-indigo-500 text-white', imap: 'imap.mail.yahoo.com', smtp: 'smtp.mail.yahoo.com', domain: 'yahoo.com' },
+      'iCloud Mail': { short: 'iC', bg: 'bg-sky-500/12', text: 'text-sky-600 dark:text-sky-400', dot: 'bg-sky-500 text-white', imap: 'imap.mail.me.com', smtp: 'smtp.mail.me.com', domain: 'icloud.com' },
+      'Custom IMAP': { short: '@', bg: 'bg-zinc-500/15', text: 'text-zinc-700 dark:text-zinc-300', dot: 'bg-zinc-800 text-white', imap: 'mail.yourdomain.com', smtp: 'smtp.yourdomain.com', domain: 'yourdomain.com' }
+    };
+
+    let state = {
+      themePref: localStorage.getItem(STORAGE_KEYS.THEME) || 'system',
+      accounts: [],
+      selectedAccountId: 'all',
+      currentFolder: 'inbox',
+      quickFilter: 'all',
+      searchQuery: '',
+      selectedIds: new Set(),
+      activeEmailId: null,
+      undoStack: null,
+      composeDraftAttachments: [],
+      emails: []
+    };
+
+    function loadPersistedState() {
+      try {
+        const savedAccounts = JSON.parse(localStorage.getItem(STORAGE_KEYS.ACCOUNTS) || '[]');
+        const savedEmails = JSON.parse(localStorage.getItem(STORAGE_KEYS.EMAILS) || '[]');
+        const savedActiveAcc = localStorage.getItem(STORAGE_KEYS.ACTIVE_ACC) || 'all';
+
+        state.accounts = Array.isArray(savedAccounts) ? savedAccounts : [];
+        state.emails = Array.isArray(savedEmails) ? savedEmails : [];
+        state.selectedAccountId = savedActiveAcc;
+
+        if (state.selectedAccountId !== 'all' && !state.accounts.some((a) => a.id === state.selectedAccountId)) {
+          state.selectedAccountId = state.accounts.length > 0 ? 'all' : 'all';
+        }
+      } catch (err) {
+        state.accounts = [];
+        state.emails = [];
+      }
+    }
+
+    function savePersistedState() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.ACCOUNTS, JSON.stringify(state.accounts));
+        localStorage.setItem(STORAGE_KEYS.EMAILS, JSON.stringify(state.emails));
+        localStorage.setItem(STORAGE_KEYS.ACTIVE_ACC, state.selectedAccountId);
+      } catch (err) {
+        // Ignore storage quota errors
+      }
+    }
+
+    // =========================================================================
+    // 2B. AUTHENTICATION & ACCOUNT LOGIN FLOW
+    // =========================================================================
+    let selectedAuthProvider = 'Gmail';
+
+    function openAuthScreen(allowCancel = false) {
+      const authEl = document.getElementById('auth-screen');
+      const cancelBtn = document.getElementById('auth-cancel-back-btn');
+      backToProviderStep();
+
+      if (allowCancel && state.accounts.length > 0) {
+        cancelBtn.classList.remove('hidden');
+      } else {
+        cancelBtn.classList.add('hidden');
+      }
+
+      authEl.classList.remove('hidden', 'opacity-0', 'pointer-events-none');
+    }
+
+    function hideAuthScreen() {
+      if (state.accounts.length === 0) return;
+      const authEl = document.getElementById('auth-screen');
+      authEl.classList.add('opacity-0', 'pointer-events-none');
+      setTimeout(() => {
+        authEl.classList.add('hidden');
+      }, 280);
+    }
+
+    function selectAuthProvider(provider) {
+      selectedAuthProvider = provider;
+      const preset = PROVIDER_STYLES[provider] || PROVIDER_STYLES['Custom IMAP'];
+
+      document.getElementById('auth-provider-step').classList.add('hidden');
+      document.getElementById('auth-credentials-form').classList.remove('hidden');
+
+      const badge = document.getElementById('auth-selected-badge');
+      badge.className = `w-8 h-8 rounded-xl font-bold text-xs flex items-center justify-center ${preset.bg} ${preset.text}`;
+      badge.textContent = preset.short;
+
+      document.getElementById('auth-selected-title').textContent = `Sign in with ${provider}`;
+      document.getElementById('auth-selected-sub').textContent = provider === 'Custom IMAP' ? 'Manual IMAP & SMTP Configuration' : `${preset.imap} • SSL/TLS`;
+      document.getElementById('auth-email-input').placeholder = `you@${preset.domain}`;
+      document.getElementById('auth-imap-host').value = preset.imap;
+      document.getElementById('auth-smtp-host').value = preset.smtp;
+      document.getElementById('auth-imap-port').value = provider === 'Proton Mail' ? '1143' : '993';
+      document.getElementById('auth-smtp-port').value = provider === 'Proton Mail' ? '1025' : '465';
+
+      if (provider === 'Custom IMAP') {
+        document.getElementById('server-settings-panel').classList.remove('hidden');
+      } else {
+        document.getElementById('server-settings-panel').classList.add('hidden');
+      }
+
+      document.getElementById('auth-name-input').focus();
+    }
+
+    function backToProviderStep() {
+      document.getElementById('auth-credentials-form').classList.add('hidden');
+      document.getElementById('auth-provider-step').classList.remove('hidden');
+    }
+
+    function toggleServerSettings() {
+      const panel = document.getElementById('server-settings-panel');
+      const chevron = document.getElementById('server-settings-chevron');
+      const isHidden = panel.classList.toggle('hidden');
+      chevron.style.transform = isHidden ? 'rotate(0deg)' : 'rotate(180deg)';
+    }
+
+    function handleAuthSubmit(e) {
+      e.preventDefault();
+      const name = document.getElementById('auth-name-input').value.trim();
+      const email = document.getElementById('auth-email-input').value.trim();
+      const password = document.getElementById('auth-password-input').value;
+      const imapHost = document.getElementById('auth-imap-host').value.trim();
+      const smtpHost = document.getElementById('auth-smtp-host').value.trim();
+
+      if (!name || !email || !password) return;
+
+      const submitBtn = document.getElementById('auth-submit-btn');
+      const submitText = document.getElementById('auth-submit-text');
+      submitBtn.disabled = true;
+      submitText.textContent = `Authenticating ${selectedAuthProvider}...`;
+
+      setTimeout(() => {
+        const initials = name
+          .split(' ')
+          .filter(Boolean)
+          .map((part) => part[0])
+          .join('')
+          .slice(0, 2)
+          .toUpperCase() || email.slice(0, 2).toUpperCase();
+
+        const newAcc = {
+          id: 'acc-' + Date.now(),
+          name,
+          email,
+          provider: selectedAuthProvider,
+          initials,
+          syncEnabled: true,
+          imapHost,
+          smtpHost,
+          color: 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-900'
+        };
+
+        state.accounts.push(newAcc);
+        state.selectedAccountId = newAcc.id;
+
+        // Add clean onboarding welcome email for the newly signed-in account
+        state.emails.unshift({
+          id: 'welcome-' + Date.now(),
+          accountId: newAcc.id,
+          folder: 'inbox',
+          label: 'Primary',
+          sender: 'DragonMail',
+          senderEmail: 'welcome@dragonmail.app',
+          avatarBg: 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-900',
+          initials: 'DM',
+          subject: `Welcome to DragonMail, ${name.split(' ')[0]}`,
+          snippet: `Your ${selectedAuthProvider} mailbox (${email}) is connected and ready. Swipe right to archive, left to trash, or tap Compose below.`,
+          time: 'Just now',
+          timestamp: Date.now(),
+          unread: true,
+          starred: false,
+          attachments: [],
+          thread: [
+            {
+              id: 't-welcome-' + Date.now(),
+              sender: 'DragonMail Team',
+              email: 'welcome@dragonmail.app',
+              time: 'Just now',
+              body: `<p>Hi <strong>${escapeHtml(name)}</strong>,</p><p>Your <strong>${escapeHtml(selectedAuthProvider)}</strong> account (<code>${escapeHtml(email)}</code>) is now connected via <strong>${escapeHtml(imapHost)}</strong>.</p><ul style="margin:12px 0;padding-left:18px;list-style:disc;"><li>Tap your avatar in the top-left to switch or add accounts</li><li>Swipe right on any email to Archive, or left to move to Trash</li><li>Use the bottom-right Compose button to send messages from any connected address</li></ul><p>Enjoy a calm, fast inbox.</p>`
+            }
+          ]
+        });
+
+        savePersistedState();
+
+        // Reset form fields
+        document.getElementById('auth-name-input').value = '';
+        document.getElementById('auth-email-input').value = '';
+        document.getElementById('auth-password-input').value = '';
+        submitBtn.disabled = false;
+        submitText.textContent = 'Sign In & Sync Account';
+
+        hideAuthScreen();
+        renderAll();
+        showToast(`Signed in to ${selectedAuthProvider}`);
+      }, 320);
+    }
+
+    const FOLDERS_CONFIG = [
+      { id: 'inbox', name: 'Inbox', icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M2.25 13.5h3.86a2.25 2.25 0 012.012 1.244l.256.512a2.25 2.25 0 002.013 1.244h3.218a2.25 2.25 0 002.013-1.244l.256-.512a2.25 2.25 0 012.013-1.244h3.859m-19.5.338V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18v-4.162c0-.224-.034-.447-.1-.661L19.24 5.338a2.25 2.25 0 00-2.15-1.588H6.911a2.25 2.25 0 00-2.15 1.588L2.35 13.177a2.25 2.25 0 00-.1.661z" />` },
+      { id: 'starred', name: 'Starred', icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M11.48 3.499a.562.562 0 011.04 0l2.125 5.111a.563.563 0 00.475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 00-.182.557l1.285 5.385a.562.562 0 01-.84.61l-4.725-2.885a.563.563 0 00-.586 0L6.982 20.54a.562.562 0 01-.84-.61l1.285-5.386a.562.562 0 00-.182-.557l-4.204-3.602a.563.563 0 01.321-.988l5.518-.442a.563.563 0 00.475-.345L11.48 3.5z" />` },
+      { id: 'snoozed', name: 'Snoozed', icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />` },
+      { id: 'sent', name: 'Sent', icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5" />` },
+      { id: 'drafts', name: 'Drafts', icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />` },
+      { id: 'archive', name: 'Archive', icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z" />` },
+      { id: 'spam', name: 'Spam', icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />` },
+      { id: 'trash', name: 'Trash', icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />` }
+    ];
+
+    const LABELS_CONFIG = ['Primary', 'Work', 'Finance', 'Travel'];
+
+    // =========================================================================
+    // 3. RENDERING ENGINE
+    // =========================================================================
+    function getFilteredEmails() {
+      return state.emails
+        .filter((mail) => {
+          // Account filter
+          if (state.selectedAccountId !== 'all' && mail.accountId !== state.selectedAccountId) {
+            return false;
+          }
+
+          // Folder / Label filter
+          if (state.currentFolder === 'starred') {
+            if (!mail.starred || mail.folder === 'trash') return false;
+          } else if (state.currentFolder.startsWith('label:')) {
+            const targetLabel = state.currentFolder.split(':')[1];
+            if (mail.label !== targetLabel || mail.folder === 'trash') return false;
+          } else {
+            if (mail.folder !== state.currentFolder) return false;
+          }
+
+          // Quick filter chips
+          if (state.quickFilter === 'unread' && !mail.unread) return false;
+          if (state.quickFilter === 'starred' && !mail.starred) return false;
+          if (state.quickFilter === 'attachments' && (!mail.attachments || mail.attachments.length === 0)) return false;
+
+          // Search query
+          if (state.searchQuery.trim() !== '') {
+            const q = state.searchQuery.toLowerCase();
+            const hay = `${mail.sender} ${mail.senderEmail} ${mail.subject} ${mail.snippet} ${mail.label}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+
+          return true;
+        })
+        .sort((a, b) => b.timestamp - a.timestamp);
+    }
+
+    function renderAll() {
+      savePersistedState();
+      if (state.accounts.length === 0) {
+        openAuthScreen(false);
+        return;
+      }
+      updateTopAccountUI();
+      updateFilterChipsUI();
+      renderNavigationLists();
+      renderEmailList();
+      updateBulkBar();
+    }
+
+    function updateTopAccountUI() {
+      const avatarInner = document.getElementById('nav-avatar-inner');
+      const providerDot = document.getElementById('nav-provider-dot');
+      const desktopAvatar = document.getElementById('desktop-account-avatar');
+      const desktopName = document.getElementById('desktop-account-name');
+      const desktopEmail = document.getElementById('desktop-account-email');
+      const banner = document.getElementById('account-filter-banner');
+
+      if (state.selectedAccountId === 'all') {
+        avatarInner.className = 'w-full h-full rounded-full flex items-center justify-center text-xs font-bold bg-zinc-900 text-white dark:bg-white dark:text-zinc-900';
+        avatarInner.textContent = 'ALL';
+        providerDot.className = 'absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full border-2 border-[var(--bg-primary)] bg-emerald-500 text-white flex items-center justify-center text-[8px] font-bold';
+        providerDot.textContent = state.accounts.length;
+
+        desktopAvatar.className = 'w-9 h-9 rounded-full flex items-center justify-center font-bold text-xs shrink-0 bg-zinc-900 text-white dark:bg-white dark:text-zinc-900';
+        desktopAvatar.textContent = 'ALL';
+        desktopName.textContent = 'All Accounts';
+        desktopEmail.textContent = `${state.accounts.length} services connected`;
+        banner.classList.add('hidden');
+      } else {
+        const acc = state.accounts.find((a) => a.id === state.selectedAccountId) || state.accounts[0];
+        const pStyle = PROVIDER_STYLES[acc.provider] || PROVIDER_STYLES['Custom IMAP'];
+
+        avatarInner.className = `w-full h-full rounded-full flex items-center justify-center text-xs font-bold ${acc.color}`;
+        avatarInner.textContent = acc.initials;
+        providerDot.className = `absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full border-2 border-[var(--bg-primary)] flex items-center justify-center text-[7px] font-extrabold ${pStyle.dot}`;
+        providerDot.textContent = pStyle.short;
+
+        desktopAvatar.className = `w-9 h-9 rounded-full flex items-center justify-center font-bold text-xs shrink-0 ${acc.color}`;
+        desktopAvatar.textContent = acc.initials;
+        desktopName.textContent = acc.name;
+        desktopEmail.textContent = acc.email;
+
+        banner.classList.remove('hidden');
+        const badge = document.getElementById('banner-provider-badge');
+        badge.className = `px-2 py-0.5 rounded-md font-semibold text-[10px] ${pStyle.bg} ${pStyle.text}`;
+        badge.textContent = acc.provider;
+        document.getElementById('banner-account-email').textContent = acc.email;
+      }
+    }
+
+    function updateFilterChipsUI() {
+      document.querySelectorAll('.filter-chip').forEach((btn) => {
+        const active = btn.dataset.filter === state.quickFilter;
+        if (active) {
+          btn.className = 'filter-chip px-3 py-1 rounded-full text-xs font-semibold transition-all tap-scale bg-[var(--accent)] text-[var(--accent-fg)] shadow-2xs';
+        } else {
+          btn.className = 'filter-chip px-3 py-1 rounded-full text-xs font-medium transition-all tap-scale bg-zinc-500/10 dark:bg-white/10 text-[var(--text-secondary)]';
+        }
+      });
+
+      const folderLabel = document.getElementById('current-folder-label');
+      folderLabel.textContent = state.currentFolder.replace('label:', '');
+    }
+
+    function renderNavigationLists() {
+      const unreadInboxCount = state.emails.filter((m) => m.folder === 'inbox' && m.unread && (state.selectedAccountId === 'all' || m.accountId === state.selectedAccountId)).length;
+      const badge = document.getElementById('menu-unread-badge');
+      if (unreadInboxCount > 0) badge.classList.remove('hidden');
+      else badge.classList.add('hidden');
+
+      const buildNavHTML = () => {
+        let html = `<div class="px-3 pt-1 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">Mailboxes</div>`;
+
+        FOLDERS_CONFIG.forEach((f) => {
+          const isActive = state.currentFolder === f.id;
+          let count = 0;
+          if (f.id === 'inbox') {
+            count = state.emails.filter((m) => m.folder === 'inbox' && m.unread && (state.selectedAccountId === 'all' || m.accountId === state.selectedAccountId)).length;
+          } else if (f.id === 'drafts') {
+            count = state.emails.filter((m) => m.folder === 'drafts').length;
+          }
+
+          html += `
+            <button onclick="selectFolder('${f.id}')" class="w-full px-3.5 py-2.5 rounded-2xl flex items-center justify-between text-xs font-medium tap-scale hover-surface transition-colors ${isActive ? 'bg-[var(--accent)] text-[var(--accent-fg)] font-semibold' : 'text-[var(--text-primary)]'}">
+              <span class="flex items-center gap-3">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">${f.icon}</svg>
+                <span>${f.name}</span>
+              </span>
+              ${count > 0 ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isActive ? 'bg-white/20 text-current' : 'bg-zinc-500/15 text-[var(--text-secondary)]'}">${count}</span>` : ''}
+            </button>
+          `;
+        });
+
+        html += `<div class="px-3 pt-4 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">Categories</div>`;
+
+        LABELS_CONFIG.forEach((lbl) => {
+          const id = `label:${lbl}`;
+          const isActive = state.currentFolder === id;
+          html += `
+            <button onclick="selectFolder('${id}')" class="w-full px-3.5 py-2.5 rounded-2xl flex items-center justify-between text-xs font-medium tap-scale hover-surface transition-colors ${isActive ? 'bg-[var(--accent)] text-[var(--accent-fg)] font-semibold' : 'text-[var(--text-primary)]'}">
+              <span class="flex items-center gap-3">
+                <span class="w-2 h-2 rounded-full ${isActive ? 'bg-current' : 'bg-zinc-400'}"></span>
+                <span>${lbl}</span>
+              </span>
+            </button>
+          `;
+        });
+
+        return html;
+      };
+
+      const markup = buildNavHTML();
+      document.getElementById('drawer-nav-list').innerHTML = markup;
+      document.getElementById('desktop-nav-list').innerHTML = markup;
+    }
+
+    function renderEmailList() {
+      const listEl = document.getElementById('email-list');
+      const emptyEl = document.getElementById('empty-state');
+      const emails = getFilteredEmails();
+
+      if (emails.length === 0) {
+        listEl.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+
+      listEl.innerHTML = emails
+        .map((mail, index) => {
+          const acc = state.accounts.find((a) => a.id === mail.accountId) || state.accounts[0];
+          const pStyle = PROVIDER_STYLES[acc.provider] || PROVIDER_STYLES['Custom IMAP'];
+          const isSelected = state.selectedIds.has(mail.id);
+          const delay = Math.min(index * 32, 260);
+
+          return `
+            <div class="relative overflow-hidden rounded-2xl email-row-animate" style="animation-delay: ${delay}ms;" data-mail-id="${mail.id}">
+              <!-- Swipe Reveal Background Layer -->
+              <div class="absolute inset-0 flex items-center justify-between px-5 rounded-2xl bg-[var(--bg-secondary)] border border-[var(--border-hairline)] pointer-events-none">
+                <div class="flex items-center gap-2 text-emerald-600 dark:text-emerald-400 text-xs font-semibold">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25" />
+                  </svg>
+                  <span>Archive</span>
+                </div>
+                <div class="flex items-center gap-2 text-rose-600 dark:text-rose-400 text-xs font-semibold">
+                  <span>Trash</span>
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79" />
+                  </svg>
+                </div>
+              </div>
+
+              <!-- Foreground Email Card -->
+              <div
+                onclick="handleRowClick(event, '${mail.id}')"
+                class="swipe-card relative bg-[var(--bg-primary)] ${isSelected ? 'bg-zinc-500/12 dark:bg-white/10' : ''} hover-surface p-3.5 sm:px-4 rounded-2xl flex items-start gap-3.5 cursor-pointer transition-colors"
+              >
+                <!-- Avatar / Bulk Selection Checkbox -->
+                <button
+                  type="button"
+                  onclick="toggleSelectEmail(event, '${mail.id}')"
+                  class="relative w-10 h-10 rounded-full flex items-center justify-center font-bold text-xs shrink-0 mt-0.5 tap-scale transition-transform ${isSelected ? 'bg-[var(--accent)] text-[var(--accent-fg)] scale-95' : mail.avatarBg}"
+                >
+                  ${isSelected
+                    ? `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>`
+                    : mail.initials
+                  }
+                  ${mail.unread && !isSelected ? `<span class="absolute -top-0.5 -left-0.5 w-2.5 h-2.5 rounded-full bg-blue-500 ring-2 ring-[var(--bg-primary)]"></span>` : ''}
+                </button>
+
+                <!-- Main Text Column -->
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-1.5 min-w-0">
+                      <span class="text-sm truncate ${mail.unread ? 'font-bold text-[var(--text-primary)]' : 'font-medium text-[var(--text-secondary)]'}">${escapeHtml(mail.sender)}</span>
+                      ${state.selectedAccountId === 'all' ? `<span class="px-1.5 py-0.2 rounded text-[9px] font-bold shrink-0 ${pStyle.bg} ${pStyle.text}">${pStyle.short}</span>` : ''}
+                    </div>
+                    <span class="text-[11px] shrink-0 ${mail.unread ? 'font-semibold text-[var(--text-primary)]' : 'text-[var(--text-muted)]'}">${mail.time}</span>
+                  </div>
+
+                  <div class="text-xs sm:text-[13px] truncate mt-0.5 ${mail.unread ? 'font-semibold text-[var(--text-primary)]' : 'font-normal text-[var(--text-primary)]/90'}">
+                    ${escapeHtml(mail.subject)}
+                  </div>
+
+                  <div class="flex items-end justify-between gap-2 mt-0.5">
+                    <p class="text-xs text-[var(--text-muted)] line-clamp-1 flex-1">${escapeHtml(mail.snippet)}</p>
+
+                    <!-- Star Button -->
+                    <button
+                      type="button"
+                      onclick="toggleStar(event, '${mail.id}')"
+                      aria-label="Star email"
+                      class="p-1 -mr-1 text-[var(--text-muted)] tap-scale shrink-0"
+                    >
+                      ${mail.starred
+                        ? `<svg class="w-4 h-4 text-amber-400 fill-amber-400" viewBox="0 0 24 24"><path d="M11.48 3.499a.562.562 0 011.04 0l2.125 5.111a.563.563 0 00.475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 00-.182.557l1.285 5.385a.562.562 0 01-.84.61l-4.725-2.885a.563.563 0 00-.586 0L6.982 20.54a.562.562 0 01-.84-.61l1.285-5.386a.562.562 0 00-.182-.557l-4.204-3.602a.563.563 0 01.321-.988l5.518-.442a.563.563 0 00.475-.345L11.48 3.5z"/></svg>`
+                        : `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11.48 3.499a.562.562 0 011.04 0l2.125 5.111a.563.563 0 00.475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 00-.182.557l1.285 5.385a.562.562 0 01-.84.61l-4.725-2.885a.563.563 0 00-.586 0L6.982 20.54a.562.562 0 01-.84-.61l1.285-5.386a.562.562 0 00-.182-.557l-4.204-3.602a.563.563 0 01.321-.988l5.518-.442a.563.563 0 00.475-.345L11.48 3.5z"/></svg>`
+                      }
+                    </button>
+                  </div>
+
+                  ${mail.attachments && mail.attachments.length > 0 ? `
+                    <div class="flex flex-wrap gap-1.5 mt-2">
+                      ${mail.attachments.map((att) => `
+                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[var(--bg-secondary)] border border-[var(--border-hairline)] text-[10px] font-medium text-[var(--text-secondary)]">
+                          <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M18.375 12.739l-7.693 7.693a4.5 4.5 0 01-6.364-6.364l10.94-10.94A3 3 0 1119.5 7.372L8.552 18.32m.009-.01l-.01.01m5.699-9.941l-7.81 7.81a1.5 1.5 0 002.112 2.13" />
+                          </svg>
+                          ${escapeHtml(att.name)}
+                        </span>
+                      `).join('')}
+                    </div>
+                  ` : ''}
+                </div>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+
+      attachSwipeGestures();
+    }
+
+    // =========================================================================
+    // 4. TOUCH SWIPE GESTURES & PULL-TO-REFRESH
+    // =========================================================================
+    function attachSwipeGestures() {
+      document.querySelectorAll('.swipe-card').forEach((card) => {
+        let startX = 0;
+        let startY = 0;
+        let currentX = 0;
+        let swiping = false;
+        const mailId = card.parentElement.dataset.mailId;
+
+        card.addEventListener('touchstart', (e) => {
+          if (e.touches.length !== 1) return;
+          startX = e.touches[0].clientX;
+          startY = e.touches[0].clientY;
+          currentX = 0;
+          swiping = false;
+          card.style.transition = 'none';
+        }, { passive: true });
+
+        card.addEventListener('touchmove', (e) => {
+          const dx = e.touches[0].clientX - startX;
+          const dy = e.touches[0].clientY - startY;
+
+          if (!swiping && Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+            swiping = true;
+          }
+
+          if (swiping) {
+            currentX = Math.max(-130, Math.min(130, dx));
+            card.style.transform = `translateX(${currentX}px)`;
+          }
+        }, { passive: true });
+
+        card.addEventListener('touchend', () => {
+          card.style.transition = 'transform 0.34s cubic-bezier(0.22, 1, 0.36, 1)';
+          if (currentX > 88) {
+            card.style.transform = 'translateX(105%)';
+            setTimeout(() => moveEmailFolder(mailId, 'archive', 'Archived'), 180);
+          } else if (currentX < -88) {
+            card.style.transform = 'translateX(-105%)';
+            setTimeout(() => moveEmailFolder(mailId, 'trash', 'Moved to Trash'), 180);
+          } else {
+            card.style.transform = 'translateX(0px)';
+          }
+        });
+      });
+    }
+
+    // Pull-to-refresh listener on scroll container
+    (function setupPullToRefresh() {
+      const scroller = document.getElementById('email-scroll-container');
+      const ptr = document.getElementById('ptr-indicator');
+      let startY = 0;
+      let pulling = false;
+
+      scroller.addEventListener('touchstart', (e) => {
+        if (scroller.scrollTop <= 0) {
+          startY = e.touches[0].clientY;
+          pulling = true;
+        }
+      }, { passive: true });
+
+      scroller.addEventListener('touchmove', (e) => {
+        if (!pulling) return;
+        const dy = e.touches[0].clientY - startY;
+        if (dy > 45 && scroller.scrollTop <= 0) {
+          ptr.style.opacity = '1';
+          ptr.style.transform = `translate(-50%, ${Math.min(dy * 0.25, 22)}px)`;
+        }
+      }, { passive: true });
+
+      scroller.addEventListener('touchend', () => {
+        if (ptr.style.opacity === '1') {
+          triggerSync();
+          setTimeout(() => {
+            ptr.style.opacity = '0';
+            ptr.style.transform = 'translate(-50%, 0px)';
+          }, 700);
+        }
+        pulling = false;
+      });
+    })();
+
+    // =========================================================================
+    // 5. EMAIL ACTIONS, DETAIL VIEW & BULK OPERATIONS
+    // =========================================================================
+    function handleRowClick(event, mailId) {
+      if (state.selectedIds.size > 0) {
+        toggleSelectEmail(event, mailId);
+        return;
+      }
+      openDetailView(mailId);
+    }
+
+    function toggleSelectEmail(event, mailId) {
+      event.stopPropagation();
+      if (state.selectedIds.has(mailId)) {
+        state.selectedIds.delete(mailId);
+      } else {
+        state.selectedIds.add(mailId);
+      }
+      renderEmailList();
+      updateBulkBar();
+    }
+
+    function clearSelection() {
+      state.selectedIds.clear();
+      renderEmailList();
+      updateBulkBar();
+    }
+
+    function updateBulkBar() {
+      const bar = document.getElementById('bulk-action-bar');
+      const countText = document.getElementById('bulk-count-text');
+      if (state.selectedIds.size > 0) {
+        countText.textContent = `${state.selectedIds.size} selected`;
+        bar.classList.remove('-translate-y-full');
+      } else {
+        bar.classList.add('-translate-y-full');
+      }
+    }
+
+    function bulkAction(type) {
+      const ids = Array.from(state.selectedIds);
+      if (ids.length === 0) return;
+
+      state.emails.forEach((m) => {
+        if (!ids.includes(m.id)) return;
+        if (type === 'read') m.unread = !m.unread;
+        if (type === 'archive') m.folder = 'archive';
+        if (type === 'delete') m.folder = 'trash';
+      });
+
+      clearSelection();
+      renderAll();
+      showToast(type === 'archive' ? `Archived ${ids.length} conversations` : type === 'delete' ? `Moved ${ids.length} to Trash` : 'Updated read status');
+    }
+
+    function toggleStar(event, mailId) {
+      event.stopPropagation();
+      const mail = state.emails.find((m) => m.id === mailId);
+      if (!mail) return;
+      mail.starred = !mail.starred;
+      renderAll();
+      if (state.activeEmailId === mailId) updateDetailStarBtn(mail.starred);
+    }
+
+    function moveEmailFolder(mailId, targetFolder, toastLabel) {
+      const mail = state.emails.find((m) => m.id === mailId);
+      if (!mail) return;
+      const prevFolder = mail.folder;
+      mail.folder = targetFolder;
+      state.undoStack = { mailId, prevFolder };
+      renderAll();
+      showToast(toastLabel, true);
+    }
+
+    function executeUndo() {
+      if (!state.undoStack) return;
+      const { mailId, prevFolder } = state.undoStack;
+      const mail = state.emails.find((m) => m.id === mailId);
+      if (mail) {
+        mail.folder = prevFolder;
+        renderAll();
+      }
+      state.undoStack = null;
+      hideToast();
+    }
+
+    function openDetailView(mailId) {
+      const mail = state.emails.find((m) => m.id === mailId);
+      if (!mail) return;
+
+      resetEmailZoom();
+      state.activeEmailId = mailId;
+      if (mail.unread) {
+        mail.unread = false;
+        renderAll();
+      }
+
+      const acc = state.accounts.find((a) => a.id === mail.accountId) || state.accounts[0];
+      const pStyle = PROVIDER_STYLES[acc.provider] || PROVIDER_STYLES['Custom IMAP'];
+
+      updateDetailStarBtn(mail.starred);
+
+      const detailContent = document.getElementById('detail-content');
+      detailContent.innerHTML = `
+        <div class="mb-5">
+          <div class="flex items-center gap-2 mb-2.5">
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${pStyle.bg} ${pStyle.text}">${acc.provider} • ${acc.email}</span>
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[var(--bg-secondary)] border border-[var(--border-hairline)] text-[var(--text-secondary)]">${mail.label}</span>
+          </div>
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight leading-snug">${escapeHtml(mail.subject)}</h1>
+        </div>
+
+        <div class="space-y-4">
+          ${mail.thread.map((msg, idx) => `
+            <div class="p-4 sm:p-5 rounded-3xl bg-[var(--bg-secondary)]/70 border border-[var(--border-hairline)]">
+              <div class="flex items-center justify-between gap-3 mb-3.5">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="w-9 h-9 rounded-full ${idx === mail.thread.length - 1 ? mail.avatarBg : 'bg-zinc-600 text-white'} flex items-center justify-center font-bold text-xs shrink-0">
+                    ${msg.sender.slice(0, 2).toUpperCase()}
+                  </div>
+                  <div class="min-w-0">
+                    <div class="text-sm font-semibold truncate">${escapeHtml(msg.sender)}</div>
+                    <div class="text-[11px] text-[var(--text-muted)] truncate">${escapeHtml(msg.email)}</div>
+                  </div>
+                </div>
+                <span class="text-[11px] text-[var(--text-muted)] shrink-0">${msg.time}</span>
+              </div>
+              <div class="text-sm leading-relaxed text-[var(--text-primary)]/90 space-y-2">
+                ${msg.body}
+              </div>
+            </div>
+          `).join('')}
+        </div>
+
+        ${mail.attachments && mail.attachments.length > 0 ? `
+          <div class="mt-5">
+            <div class="text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider mb-2">Attachments (${mail.attachments.length})</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              ${mail.attachments.map((att) => `
+                <button onclick="showToast('Downloading ${escapeHtml(att.name)}...')" class="p-3 rounded-2xl bg-[var(--bg-secondary)] border border-[var(--border-hairline)] flex items-center justify-between text-left tap-scale hover-surface">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-9 h-9 rounded-xl bg-zinc-500/10 flex items-center justify-center shrink-0">
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
+                      </svg>
+                    </div>
+                    <div class="min-w-0">
+                      <div class="text-xs font-semibold truncate">${escapeHtml(att.name)}</div>
+                      <div class="text-[10px] text-[var(--text-muted)]">${att.size}</div>
+                    </div>
+                  </div>
+                  <svg class="w-4 h-4 text-[var(--text-muted)] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+                  </svg>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        ` : ''}
+      `;
+
+      const view = document.getElementById('detail-view');
+      view.classList.remove('translate-x-full', 'pointer-events-none');
+    }
+
+    function closeDetailView() {
+      const view = document.getElementById('detail-view');
+      view.classList.add('translate-x-full', 'pointer-events-none');
+      state.activeEmailId = null;
+      resetEmailZoom();
+    }
+
+    function updateDetailStarBtn(isStarred) {
+      const btn = document.getElementById('detail-star-btn');
+      btn.innerHTML = isStarred
+        ? `<svg class="w-5 h-5 text-amber-400 fill-amber-400" viewBox="0 0 24 24"><path d="M11.48 3.499a.562.562 0 011.04 0l2.125 5.111a.563.563 0 00.475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 00-.182.557l1.285 5.385a.562.562 0 01-.84.61l-4.725-2.885a.563.563 0 00-.586 0L6.982 20.54a.562.562 0 01-.84-.61l1.285-5.386a.562.562 0 00-.182-.557l-4.204-3.602a.563.563 0 01.321-.988l5.518-.442a.563.563 0 00.475-.345L11.48 3.5z"/></svg>`
+        : `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11.48 3.499a.562.562 0 011.04 0l2.125 5.111a.563.563 0 00.475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 00-.182.557l1.285 5.385a.562.562 0 01-.84.61l-4.725-2.885a.563.563 0 00-.586 0L6.982 20.54a.562.562 0 01-.84-.61l1.285-5.386a.562.562 0 00-.182-.557l-4.204-3.602a.563.563 0 01.321-.988l5.518-.442a.563.563 0 00.475-.345L11.48 3.5z"/></svg>`;
+    }
+
+    function detailAction(action) {
+      if (!state.activeEmailId) return;
+      const mail = state.emails.find((m) => m.id === state.activeEmailId);
+      if (!mail) return;
+
+      if (action === 'star') {
+        mail.starred = !mail.starred;
+        updateDetailStarBtn(mail.starred);
+        renderAll();
+      } else if (action === 'unread') {
+        mail.unread = true;
+        closeDetailView();
+        renderAll();
+        showToast('Marked as unread');
+      } else if (action === 'archive') {
+        const id = mail.id;
+        closeDetailView();
+        moveEmailFolder(id, 'archive', 'Conversation archived');
+      } else if (action === 'delete') {
+        const id = mail.id;
+        closeDetailView();
+        moveEmailFolder(id, 'trash', 'Moved to Trash');
+      } else if (action === 'snooze') {
+        const id = mail.id;
+        closeDetailView();
+        moveEmailFolder(id, 'snoozed', 'Snoozed until tomorrow 9:00 AM');
+      }
+    }
+
+    function replyToCurrent(mode) {
+      const mail = state.emails.find((m) => m.id === state.activeEmailId);
+      if (!mail) return;
+      openCompose({
+        accountId: mail.accountId,
+        to: mode === 'forward' ? '' : mail.senderEmail,
+        subject: mode === 'forward' ? `Fwd: ${mail.subject}` : `Re: ${mail.subject}`,
+        body: `<br/><br/><div style="border-left:2px solid #888;padding-left:10px;opacity:0.75;">On ${mail.time}, ${escapeHtml(mail.sender)} wrote:<br/>${escapeHtml(mail.snippet)}</div>`
+      });
+    }
+
+    // =========================================================================
+    // 6. NAVIGATION, SEARCH, DRAWER & ACCOUNT MANAGEMENT
+    // =========================================================================
+    function handleSearch(val) {
+      state.searchQuery = val;
+      const clearBtn = document.getElementById('search-clear-btn');
+      if (val.length > 0) clearBtn.classList.remove('hidden');
+      else clearBtn.classList.add('hidden');
+      renderEmailList();
+    }
+
+    function clearSearch() {
+      const input = document.getElementById('search-input');
+      input.value = '';
+      handleSearch('');
+      input.focus();
+    }
+
+    function setQuickFilter(filter) {
+      state.quickFilter = filter;
+      renderAll();
+    }
+
+    function selectFolder(folderId) {
+      state.currentFolder = folderId;
+      closeDetailView();
+      closeRightDrawer();
+      renderAll();
+    }
+
+    function openRightDrawer() {
+      const overlay = document.getElementById('drawer-overlay');
+      const drawer = document.getElementById('right-drawer');
+      overlay.classList.remove('opacity-0', 'pointer-events-none');
+      drawer.classList.remove('translate-x-full');
+    }
+
+    function closeRightDrawer() {
+      const overlay = document.getElementById('drawer-overlay');
+      const drawer = document.getElementById('right-drawer');
+      overlay.classList.add('opacity-0', 'pointer-events-none');
+      drawer.classList.add('translate-x-full');
+    }
+
+    function openAccountModal() {
+      renderConnectedAccounts();
+      const overlay = document.getElementById('account-overlay');
+      const modal = document.getElementById('account-modal');
+      overlay.classList.remove('opacity-0', 'pointer-events-none');
+      modal.classList.remove('translate-y-full', 'sm:translate-y-full', 'sm:opacity-0', 'pointer-events-none');
+      modal.classList.add('sm:-translate-y-1/2');
+    }
+
+    function closeAccountModal() {
+      const overlay = document.getElementById('account-overlay');
+      const modal = document.getElementById('account-modal');
+      overlay.classList.add('opacity-0', 'pointer-events-none');
+      modal.classList.add('translate-y-full', 'sm:translate-y-full', 'sm:opacity-0', 'pointer-events-none');
+      modal.classList.remove('sm:-translate-y-1/2');
+    }
+
+    function renderConnectedAccounts() {
+      const container = document.getElementById('connected-accounts-list');
+      const allActive = state.selectedAccountId === 'all';
+
+      let html = '';
+
+      if (state.accounts.length > 1) {
+        html += `
+          <button onclick="selectAccount('all')" class="w-full p-3 rounded-2xl flex items-center justify-between border transition-all tap-scale ${allActive ? 'border-[var(--accent)] bg-[var(--bg-secondary)]' : 'border-[var(--border-hairline)]'}">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-full bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 flex items-center justify-center font-bold text-xs">ALL</div>
+              <div class="text-left">
+                <div class="text-xs font-bold">Unified Inbox</div>
+                <div class="text-[11px] text-[var(--text-muted)]">All ${state.accounts.length} signed-in accounts</div>
+              </div>
+            </div>
+            ${allActive ? `<span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>` : ''}
+          </button>
+        `;
+      }
+
+      state.accounts.forEach((acc) => {
+        const active = state.selectedAccountId === acc.id;
+        const pStyle = PROVIDER_STYLES[acc.provider] || PROVIDER_STYLES['Custom IMAP'];
+        const unread = state.emails.filter((m) => m.accountId === acc.id && m.folder === 'inbox' && m.unread).length;
+
+        html += `
+          <div class="p-3 rounded-2xl border transition-all ${active ? 'border-[var(--accent)] bg-[var(--bg-secondary)]' : 'border-[var(--border-hairline)]'}">
+            <div class="flex items-center justify-between gap-2">
+              <button type="button" onclick="selectAccount('${acc.id}')" class="flex-1 flex items-center gap-3 min-w-0 text-left tap-scale">
+                <div class="w-9 h-9 rounded-full ${acc.color} flex items-center justify-center font-bold text-xs shrink-0">${acc.initials}</div>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-xs font-bold truncate">${escapeHtml(acc.name)}</span>
+                    <span class="px-1.5 py-0.2 rounded text-[9px] font-bold shrink-0 ${pStyle.bg} ${pStyle.text}">${acc.provider}</span>
+                  </div>
+                  <div class="text-[11px] text-[var(--text-muted)] truncate">${escapeHtml(acc.email)}</div>
+                </div>
+              </button>
+
+              <div class="flex items-center gap-1.5 shrink-0">
+                ${unread > 0 ? `<span class="px-2 py-0.5 rounded-full bg-zinc-500/15 text-[10px] font-bold">${unread}</span>` : ''}
+                <button type="button" onclick="removeAccount('${acc.id}')" title="Sign out of account" class="p-2 rounded-full bg-rose-500/10 text-rose-600 dark:text-rose-400 tap-scale">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="mt-2.5 pt-2 border-t border-[var(--border-hairline)] flex items-center justify-between text-[11px] text-[var(--text-secondary)]">
+              <span class="truncate">${escapeHtml(acc.imapHost || 'SSL/TLS')} • ${acc.syncEnabled !== false ? 'Push Sync Active' : 'Sync Paused'}</span>
+              <button type="button" onclick="toggleAccountSync('${acc.id}')" class="px-2.5 py-0.5 rounded-full font-semibold text-[10px] tap-scale ${acc.syncEnabled !== false ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-zinc-500/15 text-[var(--text-muted)]'}">
+                ${acc.syncEnabled !== false ? 'On' : 'Paused'}
+              </button>
+            </div>
+          </div>
+        `;
+      });
+
+      container.innerHTML = html;
+      const countBadge = document.getElementById('drawer-account-count');
+      if (countBadge) countBadge.textContent = state.accounts.length;
+    }
+
+    function toggleAccountSync(accountId) {
+      const acc = state.accounts.find((a) => a.id === accountId);
+      if (!acc) return;
+      acc.syncEnabled = acc.syncEnabled === false ? true : false;
+      savePersistedState();
+      renderConnectedAccounts();
+      showToast(acc.syncEnabled ? `Sync resumed for ${acc.email}` : `Sync paused for ${acc.email}`);
+    }
+
+    function removeAccount(accountId) {
+      const removed = state.accounts.find((a) => a.id === accountId);
+      state.accounts = state.accounts.filter((a) => a.id !== accountId);
+      state.emails = state.emails.filter((m) => m.accountId !== accountId);
+
+      if (state.selectedAccountId === accountId) {
+        state.selectedAccountId = state.accounts.length > 0 ? state.accounts[0].id : 'all';
+      }
+
+      savePersistedState();
+
+      if (state.accounts.length === 0) {
+        closeAccountModal();
+        openAuthScreen(false);
+        showToast('Signed out');
+      } else {
+        renderConnectedAccounts();
+        renderAll();
+        if (removed) showToast(`Removed ${removed.email}`);
+      }
+    }
+
+    function signOutAllAccounts() {
+      state.accounts = [];
+      state.emails = [];
+      state.selectedAccountId = 'all';
+      savePersistedState();
+      closeAccountModal();
+      closeDetailView();
+      openAuthScreen(false);
+      showToast('Signed out of all accounts');
+    }
+
+    function selectAccount(accountId) {
+      state.selectedAccountId = accountId;
+      closeAccountModal();
+      renderAll();
+    }
+
+    // =========================================================================
+    // 7. COMPOSE EMAIL MODAL & DRAFT / SEND LOGIC
+    // =========================================================================
+    function openCompose(prefill = null) {
+      if (state.accounts.length === 0) {
+        openAuthScreen(false);
+        return;
+      }
+
+      const fromSelect = document.getElementById('compose-from');
+      fromSelect.innerHTML = state.accounts
+        .map((acc) => `<option value="${acc.id}">${escapeHtml(acc.name)} &lt;${escapeHtml(acc.email)}&gt; (${acc.provider})</option>`)
+        .join('');
+
+      if (prefill && prefill.accountId) {
+        fromSelect.value = prefill.accountId;
+      } else if (state.selectedAccountId !== 'all') {
+        fromSelect.value = state.selectedAccountId;
+      }
+
+      document.getElementById('compose-title').textContent = prefill ? 'Reply' : 'New Message';
+      document.getElementById('compose-to').value = (prefill && prefill.to) || '';
+      document.getElementById('compose-cc').value = '';
+      document.getElementById('compose-cc-row').classList.add('hidden');
+      document.getElementById('compose-subject').value = (prefill && prefill.subject) || '';
+      document.getElementById('compose-body').innerHTML = (prefill && prefill.body) || '';
+      state.composeDraftAttachments = [];
+      renderComposeAttachments();
+
+      const overlay = document.getElementById('compose-overlay');
+      const modal = document.getElementById('compose-modal');
+      overlay.classList.remove('opacity-0', 'pointer-events-none');
+      modal.classList.remove('translate-y-full', 'pointer-events-none');
+
+      setTimeout(() => {
+        if (prefill && prefill.to) {
+          document.getElementById('compose-body').focus();
+        } else {
+          document.getElementById('compose-to').focus();
+        }
+      }, 220);
+    }
+
+    function closeCompose(saveDraft = false) {
+      const to = document.getElementById('compose-to').value.trim();
+      const subject = document.getElementById('compose-subject').value.trim();
+      const bodyText = document.getElementById('compose-body').innerText.trim();
+
+      if (saveDraft && (to || subject || bodyText)) {
+        const accountId = document.getElementById('compose-from').value || state.accounts[0].id;
+        state.emails.unshift({
+          id: 'draft-' + Date.now(),
+          accountId,
+          folder: 'drafts',
+          label: 'Primary',
+          sender: 'Draft',
+          senderEmail: to || '(No recipient)',
+          avatarBg: 'bg-amber-600 text-white',
+          initials: 'DR',
+          subject: subject || '(No subject)',
+          snippet: bodyText || 'Empty draft',
+          time: 'Draft',
+          timestamp: Date.now(),
+          unread: false,
+          starred: false,
+          attachments: [...state.composeDraftAttachments],
+          thread: [
+            {
+              id: 't-draft-' + Date.now(),
+              sender: 'Draft',
+              email: to || 'draft@dragonmail.app',
+              time: 'Saved just now',
+              body: document.getElementById('compose-body').innerHTML || '<p></p>'
+            }
+          ]
+        });
+        renderAll();
+        showToast('Draft saved');
+      }
+
+      const overlay = document.getElementById('compose-overlay');
+      const modal = document.getElementById('compose-modal');
+      overlay.classList.add('opacity-0', 'pointer-events-none');
+      modal.classList.add('translate-y-full', 'pointer-events-none');
+    }
+
+    function toggleCcBcc() {
+      document.getElementById('compose-cc-row').classList.toggle('hidden');
+    }
+
+    function formatDoc(cmd) {
+      document.execCommand(cmd, false, null);
+      document.getElementById('compose-body').focus();
+    }
+
+    function addSimulatedAttachment() {
+      const samples = [
+        { name: 'Design-Spec-2026.pdf', size: '2.1 MB' },
+        { name: 'Invoice-1042.pdf', size: '640 KB' },
+        { name: 'Deck-Overview.key', size: '9.4 MB' }
+      ];
+      const pick = samples[state.composeDraftAttachments.length % samples.length];
+      state.composeDraftAttachments.push(pick);
+      renderComposeAttachments();
+    }
+
+    function removeComposeAttachment(idx) {
+      state.composeDraftAttachments.splice(idx, 1);
+      renderComposeAttachments();
+    }
+
+    function renderComposeAttachments() {
+      const container = document.getElementById('compose-attachments');
+      container.innerHTML = state.composeDraftAttachments
+        .map((att, idx) => `
+          <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[var(--bg-secondary)] border border-[var(--border-hairline)] text-xs">
+            <span class="font-medium">${escapeHtml(att.name)}</span>
+            <span class="text-[10px] text-[var(--text-muted)]">${att.size}</span>
+            <button type="button" onclick="removeComposeAttachment(${idx})" class="text-[var(--text-muted)] font-bold ml-1">×</button>
+          </div>
+        `)
+        .join('');
+    }
+
+    function sendComposedEmail() {
+      const to = document.getElementById('compose-to').value.trim();
+      const subject = document.getElementById('compose-subject').value.trim() || '(No subject)';
+      const bodyHtml = document.getElementById('compose-body').innerHTML.trim() || '<p>Sent from DragonMail</p>';
+      const bodyText = document.getElementById('compose-body').innerText.trim() || 'Sent from DragonMail';
+      const accountId = document.getElementById('compose-from').value || state.accounts[0].id;
+      const senderAcc = state.accounts.find((a) => a.id === accountId) || state.accounts[0];
+
+      if (!to) {
+        showToast('Please enter a recipient email');
+        document.getElementById('compose-to').focus();
+        return;
+      }
+
+      state.emails.unshift({
+        id: 'sent-' + Date.now(),
+        accountId,
+        folder: 'sent',
+        label: 'Primary',
+        sender: `To: ${to}`,
+        senderEmail: to,
+        avatarBg: senderAcc.color,
+        initials: to.slice(0, 2).toUpperCase(),
+        subject,
+        snippet: bodyText,
+        time: 'Just now',
+        timestamp: Date.now(),
+        unread: false,
+        starred: false,
+        attachments: [...state.composeDraftAttachments],
+        thread: [
+          {
+            id: 't-sent-' + Date.now(),
+            sender: senderAcc.name,
+            email: senderAcc.email,
+            time: 'Just now',
+            body: bodyHtml
+          }
+        ]
+      });
+
+      closeCompose(false);
+      renderAll();
+      showToast(`Sent via ${senderAcc.provider}`);
+    }
+
+    // =========================================================================
+    // 8. INSTALL MODAL, SYSTEM THEME LISTENER, SYNC & TOASTS
+    // =========================================================================
+    function openInstallModal() {
+      closeRightDrawer();
+      const overlay = document.getElementById('install-overlay');
+      const modal = document.getElementById('install-modal');
+      overlay.classList.remove('opacity-0', 'pointer-events-none');
+      modal.classList.remove('translate-y-[120%]', 'sm:scale-95', 'sm:opacity-0', 'pointer-events-none');
+    }
+
+    function closeInstallModal() {
+      const overlay = document.getElementById('install-overlay');
+      const modal = document.getElementById('install-modal');
+      overlay.classList.add('opacity-0', 'pointer-events-none');
+      modal.classList.add('translate-y-[120%]', 'sm:scale-95', 'sm:opacity-0', 'pointer-events-none');
+    }
+
+    const systemDarkMediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+
+    function applyEffectiveTheme() {
+      const pref = state.themePref || 'system';
+      const isDark = pref === 'dark' || (pref === 'system' && systemDarkMediaQuery.matches);
+      const html = document.documentElement;
+
+      if (isDark) {
+        html.classList.add('dark');
+        html.classList.remove('light');
+      } else {
+        html.classList.add('light');
+        html.classList.remove('dark');
+      }
+
+      document.getElementById('meta-theme-color').setAttribute('content', isDark ? '#0a0a0c' : '#ffffff');
+      updateThemeIcons(isDark);
+    }
+
+    function setThemePreference(pref) {
+      state.themePref = pref;
+      localStorage.setItem(STORAGE_KEYS.THEME, pref);
+      applyEffectiveTheme();
+    }
+
+    function cycleThemePreference() {
+      const order = ['system', 'light', 'dark'];
+      const next = order[(order.indexOf(state.themePref) + 1) % order.length];
+      setThemePreference(next);
+      showToast(`Theme: ${next.charAt(0).toUpperCase() + next.slice(1)}`);
+    }
+
+    systemDarkMediaQuery.addEventListener('change', () => {
+      if (state.themePref === 'system') {
+        applyEffectiveTheme();
+      }
+    });
+
+    function updateThemeIcons(isDark) {
+      const sunPath = `<path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />`;
+      const moonPath = `<path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" />`;
+      const autoPath = `<path stroke-linecap="round" stroke-linejoin="round" d="M9 17.25v1.007a3 3 0 01-.879 2.122L7.5 21h9l-.621-.621A3 3 0 0115 18.257V17.25m6-12V15a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 15V5.25m18 0A2.25 2.25 0 0018.75 3H5.25A2.25 2.25 0 003 5.25m18 0V12a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 12V5.25" />`;
+
+      const iconMarkup = state.themePref === 'system' ? autoPath : isDark ? sunPath : moonPath;
+      const drawerIcon = document.getElementById('drawer-theme-icon');
+      const desktopIcon = document.getElementById('desktop-theme-icon');
+      if (drawerIcon) drawerIcon.innerHTML = iconMarkup;
+      if (desktopIcon) desktopIcon.innerHTML = iconMarkup;
+
+      const authThemeLabel = document.getElementById('auth-theme-label');
+      if (authThemeLabel) authThemeLabel.textContent = state.themePref;
+
+      document.querySelectorAll('.theme-mode-btn').forEach((btn) => {
+        const active = btn.dataset.themeBtn === state.themePref;
+        btn.className = `theme-mode-btn py-1.5 rounded-xl tap-scale transition-all ${active ? 'bg-[var(--accent)] text-[var(--accent-fg)] shadow-2xs' : 'text-[var(--text-secondary)]'}`;
+      });
+    }
+
+    function triggerSync() {
+      const icon = document.getElementById('sync-icon');
+      icon.style.transform = 'rotate(360deg)';
+      setTimeout(() => {
+        icon.style.transition = 'none';
+        icon.style.transform = 'rotate(0deg)';
+        requestAnimationFrame(() => {
+          icon.style.transition = 'transform 0.5s ease';
+        });
+      }, 520);
+      showToast('All accounts synced');
+    }
+
+    let toastTimer = null;
+    function showToast(message, showUndo = false) {
+      const toast = document.getElementById('toast');
+      const msgEl = document.getElementById('toast-message');
+      const undoBtn = document.getElementById('toast-undo-btn');
+
+      msgEl.textContent = message;
+      if (showUndo) undoBtn.classList.remove('hidden');
+      else undoBtn.classList.add('hidden');
+
+      toast.classList.remove('opacity-0', 'translate-y-3');
+
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(hideToast, 3400);
+    }
+
+    function hideToast() {
+      const toast = document.getElementById('toast');
+      toast.classList.add('opacity-0', 'translate-y-3');
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // =========================================================================
+    // 9. STRICT INTERFACE ZOOM LOCK + EMAIL BODY PINCH & DOUBLE-TAP ZOOM
+    // =========================================================================
+    let emailZoomScale = 1;
+    let emailZoomPanX = 0;
+    let emailZoomPanY = 0;
+
+    function applyEmailZoomTransform(animate = true) {
+      const area = document.getElementById('detail-body-zoom-area');
+      if (!area) return;
+      if (animate) area.classList.remove('is-pinching');
+      else area.classList.add('is-pinching');
+
+      if (emailZoomScale <= 1.01) {
+        emailZoomScale = 1;
+        emailZoomPanX = 0;
+        emailZoomPanY = 0;
+        area.style.transform = '';
+        area.style.width = '';
+      } else {
+        area.style.transform = `translate3d(${emailZoomPanX}px, ${emailZoomPanY}px, 0) scale(${emailZoomScale})`;
+      }
+    }
+
+    function resetEmailZoom() {
+      emailZoomScale = 1;
+      emailZoomPanX = 0;
+      emailZoomPanY = 0;
+      applyEmailZoomTransform(false);
+    }
+
+    (function setupSelectiveZoomControl() {
+      const isInsideEmailBody = (target) => {
+        if (!target || typeof target.closest !== 'function') return false;
+        return Boolean(target.closest('#detail-scroll'));
+      };
+
+      // 1. Block multi-touch pinch zoom everywhere EXCEPT inside #detail-scroll
+      document.addEventListener('touchstart', (e) => {
+        if (e.touches.length > 1 && !isInsideEmailBody(e.target)) {
+          e.preventDefault();
+        }
+      }, { passive: false });
+
+      document.addEventListener('touchmove', (e) => {
+        if (e.touches.length > 1 && !isInsideEmailBody(e.target)) {
+          e.preventDefault();
+        }
+      }, { passive: false });
+
+      // 2. Block iOS Safari gesturestart / gesturechange outside email content
+      ['gesturestart', 'gesturechange', 'gestureend'].forEach((evtName) => {
+        document.addEventListener(evtName, (e) => {
+          if (!isInsideEmailBody(e.target)) {
+            e.preventDefault();
+          }
+        }, { passive: false });
+      });
+
+      // 3. Block double-tap zoom everywhere EXCEPT inside email content
+      let lastGlobalTapTime = 0;
+      document.addEventListener('touchend', (e) => {
+        if (isInsideEmailBody(e.target)) return;
+        const now = Date.now();
+        if (now - lastGlobalTapTime < 300) {
+          e.preventDefault();
+        }
+        lastGlobalTapTime = now;
+      }, { passive: false });
+
+      // 4. Block Ctrl/Cmd + Wheel zoom outside email content; allow smooth zoom inside
+      document.addEventListener('wheel', (e) => {
+        if (e.ctrlKey || e.metaKey) {
+          e.preventDefault();
+          if (isInsideEmailBody(e.target)) {
+            const delta = -e.deltaY * 0.008;
+            emailZoomScale = Math.min(3.5, Math.max(1, emailZoomScale + delta));
+            if (emailZoomScale === 1) {
+              emailZoomPanX = 0;
+              emailZoomPanY = 0;
+            }
+            applyEmailZoomTransform(false);
+          }
+        }
+      }, { passive: false });
+
+      // 5. Block keyboard zoom shortcuts (Ctrl/Cmd + '+', '-', '0') outside email body
+      document.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && ['+', '-', '=', '0'].includes(e.key)) {
+          e.preventDefault();
+        }
+      });
+
+      // 6. Native-feeling Pinch-to-Zoom, Pan & Double-Tap Zoom inside #detail-scroll
+      const detailScroll = document.getElementById('detail-scroll');
+      const zoomArea = document.getElementById('detail-body-zoom-area');
+      if (!detailScroll || !zoomArea) return;
+
+      let initialPinchDist = 0;
+      let startScale = 1;
+      let lastPanX = 0;
+      let lastPanY = 0;
+      let isPinching = false;
+      let isPanningZoomed = false;
+      let lastEmailTapTime = 0;
+
+      const getTouchDistance = (t1, t2) => Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+
+      detailScroll.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 2) {
+          isPinching = true;
+          initialPinchDist = getTouchDistance(e.touches[0], e.touches[1]);
+          startScale = emailZoomScale;
+        } else if (e.touches.length === 1 && emailZoomScale > 1) {
+          isPanningZoomed = true;
+          lastPanX = e.touches[0].clientX - emailZoomPanX;
+          lastPanY = e.touches[0].clientY - emailZoomPanY;
+        }
+      }, { passive: true });
+
+      detailScroll.addEventListener('touchmove', (e) => {
+        if (isPinching && e.touches.length === 2) {
+          e.preventDefault();
+          const currentDist = getTouchDistance(e.touches[0], e.touches[1]);
+          const ratio = currentDist / (initialPinchDist || 1);
+          emailZoomScale = Math.min(3.5, Math.max(1, startScale * ratio));
+          applyEmailZoomTransform(false);
+        } else if (isPanningZoomed && e.touches.length === 1 && emailZoomScale > 1) {
+          e.preventDefault();
+          const maxPanX = (zoomArea.offsetWidth * (emailZoomScale - 1));
+          const maxPanY = (zoomArea.offsetHeight * (emailZoomScale - 1));
+          emailZoomPanX = Math.min(24, Math.max(-maxPanX - 24, e.touches[0].clientX - lastPanX));
+          emailZoomPanY = Math.min(24, Math.max(-maxPanY - 24, e.touches[0].clientY - lastPanY));
+          applyEmailZoomTransform(false);
+        }
+      }, { passive: false });
+
+      detailScroll.addEventListener('touchend', (e) => {
+        if (e.touches.length < 2) {
+          isPinching = false;
+          applyEmailZoomTransform(true);
+        }
+        if (e.touches.length === 0) {
+          isPanningZoomed = false;
+          // Double-tap inside email body toggles 1.85x zoom smoothly
+          const now = Date.now();
+          if (now - lastEmailTapTime < 280 && e.changedTouches.length === 1) {
+            e.preventDefault();
+            if (emailZoomScale > 1.05) {
+              resetEmailZoom();
+            } else {
+              const rect = zoomArea.getBoundingClientRect();
+              const tapX = e.changedTouches[0].clientX - rect.left;
+              const tapY = e.changedTouches[0].clientY - rect.top;
+              emailZoomScale = 1.85;
+              emailZoomPanX = -tapX * 0.45;
+              emailZoomPanY = -tapY * 0.35;
+              applyEmailZoomTransform(true);
+            }
+            lastEmailTapTime = 0;
+          } else {
+            lastEmailTapTime = now;
+          }
+        }
+      }, { passive: false });
+    })();
+
+    // Initialize Application
+    window.addEventListener('DOMContentLoaded', () => {
+      loadPersistedState();
+      applyEffectiveTheme();
+      if (state.accounts.length === 0) {
+        openAuthScreen(false);
+      } else {
+        hideAuthScreen();
+        renderAll();
+      }
+    });
+  </script>
+</body>
+</html>

@@ -202,6 +202,21 @@
       border-color: var(--border-hairline);
     }
 
+    /* iOS Standalone Web App Adjustments */
+    html.ios-standalone .top-nav {
+      background: var(--bg-primary);
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
+
+    html.ios-standalone .compose-fab-wrap {
+      bottom: calc(max(env(safe-area-inset-bottom, 0px) * 0.35, 6px) + 12px);
+    }
+
+    html.ios-standalone .detail-action-bar {
+      padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 12px);
+    }
+
     /* Progressive Blur Stack at Bottom of Screen */
     .progressive-blur-bottom {
       position: fixed;
@@ -563,7 +578,7 @@
     <main class="relative flex-1 flex flex-col h-full min-w-0 overflow-hidden">
 
       <!-- TOP FLOATING NAVIGATION BAR (5px Blur Effect, Account Left, Search Middle, Menu Right) -->
-      <header id="top-nav" class="fixed top-0 left-0 right-0 lg:left-72 z-30 glass-5px border-b transition-all duration-300 pt-safe pb-2.5 px-3.5 sm:px-6">
+      <header id="top-nav" class="top-nav fixed top-0 left-0 right-0 lg:left-72 z-30 glass-5px border-b transition-all duration-300 pt-safe pb-2.5 px-3.5 sm:px-6">
         <div class="max-w-4xl mx-auto flex items-center gap-2.5 sm:gap-3.5">
 
           <!-- Left: User Account Button -->
@@ -707,17 +722,19 @@
       </div>
 
       <!-- FLOATING COMPOSE BUTTON (Bottom-Right, 5px Blur Effect) -->
-      <button
-        id="compose-fab"
-        onclick="openCompose()"
-        aria-label="Compose Email"
-        class="fixed right-4 sm:right-7 bottom-compose-safe z-30 glass-5px border shadow-[0_8px_30px_rgba(0,0,0,0.12)] dark:shadow-[0_8px_30px_rgba(0,0,0,0.45)] rounded-full px-5 py-3.5 flex items-center gap-2.5 tap-scale hover-lift"
-      >
-        <svg class="w-5 h-5 text-[var(--text-primary)]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125" />
-        </svg>
-        <span class="font-semibold text-sm tracking-tight text-[var(--text-primary)]">Compose</span>
-      </button>
+      <div class="compose-fab-wrap fixed right-4 sm:right-7 bottom-compose-safe z-30">
+        <button
+          id="compose-fab"
+          onclick="openCompose()"
+          aria-label="Compose Email"
+          class="glass-5px border shadow-[0_8px_30px_rgba(0,0,0,0.12)] dark:shadow-[0_8px_30px_rgba(0,0,0,0.45)] rounded-full px-5 py-3.5 flex items-center gap-2.5 tap-scale hover-lift"
+        >
+          <svg class="w-5 h-5 text-[var(--text-primary)]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125" />
+          </svg>
+          <span class="font-semibold text-sm tracking-tight text-[var(--text-primary)]">Compose</span>
+        </button>
+      </div>
 
     </main>
 
@@ -773,7 +790,7 @@
       </div>
 
       <!-- Detail Bottom Quick Reply Bar -->
-      <div class="glass-5px border-t px-4 py-3 pb-safe shrink-0">
+      <div class="detail-action-bar glass-5px border-t px-4 py-3 pb-safe shrink-0">
         <div class="max-w-3xl mx-auto flex items-center gap-2.5">
           <button onclick="replyToCurrent('reply')" class="flex-1 py-2.5 px-4 rounded-full bg-[var(--accent)] text-[var(--accent-fg)] font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 tap-scale">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -875,10 +892,10 @@
           <span id="drawer-account-count" class="px-2 py-0.5 rounded-full bg-zinc-500/15 text-[10px]">0</span>
         </button>
 
-        <button onclick="openInstallModal()" class="w-full py-2.5 px-3.5 rounded-2xl bg-[var(--bg-secondary)] border border-[var(--border-hairline)] flex items-center justify-between text-xs font-semibold tap-scale">
+        <button id="drawer-install-pwa-btn" onclick="openInstallModal()" class="w-full py-2.5 px-3.5 rounded-2xl bg-[var(--bg-secondary)] border border-[var(--border-hairline)] flex items-center justify-between text-xs font-semibold tap-scale">
           <span class="flex items-center gap-2">
             <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-            Install DragonMail
+            Install DragonMail PWA
           </span>
           <svg class="w-4 h-4 text-[var(--text-muted)]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
@@ -1131,6 +1148,42 @@
       const btn = document.getElementById('native-install-trigger');
       if (btn) btn.classList.remove('hidden');
     });
+
+    function isAppInstalledOrStandalone() {
+      const displayStandalone = window.matchMedia('(display-mode: standalone)').matches;
+      const iosStandalone = window.navigator.standalone === true;
+      const androidApp = document.referrer && document.referrer.includes('android-app://');
+      const localInstalledFlag = localStorage.getItem('dragonmail_pwa_installed') === 'true';
+      return Boolean(displayStandalone || iosStandalone || androidApp || localInstalledFlag);
+    }
+
+    function syncPlatformAndInstallState() {
+      const ua = navigator.userAgent || '';
+      const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      const isIOSStandalone = isIOS && (window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches);
+
+      document.documentElement.classList.toggle('ios-standalone', isIOSStandalone);
+      if (document.body) {
+        document.body.classList.toggle('ios-standalone', isIOSStandalone);
+      }
+
+      const installed = isAppInstalledOrStandalone();
+      const drawerInstallBtn = document.getElementById('drawer-install-pwa-btn');
+      if (drawerInstallBtn) {
+        drawerInstallBtn.classList.toggle('hidden', installed);
+      }
+    }
+
+    window.addEventListener('appinstalled', () => {
+      localStorage.setItem('dragonmail_pwa_installed', 'true');
+      deferredInstallPrompt = null;
+      syncPlatformAndInstallState();
+    });
+
+    const standaloneMediaQuery = window.matchMedia('(display-mode: standalone)');
+    if (typeof standaloneMediaQuery.addEventListener === 'function') {
+      standaloneMediaQuery.addEventListener('change', syncPlatformAndInstallState);
+    }
 
     function triggerNativeInstall() {
       if (deferredInstallPrompt) {
@@ -1968,6 +2021,7 @@
     }
 
     function openRightDrawer() {
+      syncPlatformAndInstallState();
       const overlay = document.getElementById('drawer-overlay');
       const drawer = document.getElementById('right-drawer');
       overlay.classList.remove('opacity-0', 'pointer-events-none');
@@ -2569,6 +2623,7 @@
 
     // Initialize Application
     window.addEventListener('DOMContentLoaded', () => {
+      syncPlatformAndInstallState();
       loadPersistedState();
       applyEffectiveTheme();
       if (state.accounts.length === 0) {

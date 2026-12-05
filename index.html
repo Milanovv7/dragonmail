@@ -180,14 +180,15 @@
       top: 0;
       left: 0;
       right: 0;
-      height: calc(108px + env(safe-area-inset-top, 0px));
+      height: calc(118px + env(safe-area-inset-top, 0px));
       pointer-events: none;
       z-index: 28;
       overflow: hidden;
       background: linear-gradient(
         to bottom,
-        rgba(255, 255, 255, 0.78) 0%,
-        rgba(255, 255, 255, 0.42) 55%,
+        #ffffff 0%,
+        rgba(255, 255, 255, 0.94) 18%,
+        rgba(255, 255, 255, 0.62) 52%,
         rgba(255, 255, 255, 0) 100%
       );
     }
@@ -196,9 +197,10 @@
       :root:not(.light) .progressive-blur-top {
         background: linear-gradient(
           to bottom,
-          rgba(10, 10, 12, 0.8) 0%,
-          rgba(10, 10, 12, 0.45) 55%,
-          rgba(10, 10, 12, 0) 100%
+          #000000 0%,
+          rgba(0, 0, 0, 0.94) 18%,
+          rgba(0, 0, 0, 0.62) 52%,
+          rgba(0, 0, 0, 0) 100%
         );
       }
     }
@@ -206,9 +208,10 @@
     html.dark .progressive-blur-top {
       background: linear-gradient(
         to bottom,
-        rgba(10, 10, 12, 0.8) 0%,
-        rgba(10, 10, 12, 0.45) 55%,
-        rgba(10, 10, 12, 0) 100%
+        #000000 0%,
+        rgba(0, 0, 0, 0.94) 18%,
+        rgba(0, 0, 0, 0.62) 52%,
+        rgba(0, 0, 0, 0) 100%
       );
     }
 
@@ -373,6 +376,82 @@
       pointer-events: none;
       z-index: 25;
       overflow: hidden;
+      background: linear-gradient(
+        to bottom,
+        #ffffff 0%,
+        rgba(255, 255, 255, 0.94) 18%,
+        rgba(255, 255, 255, 0.62) 52%,
+        rgba(255, 255, 255, 0) 100%
+      );
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not(.light) .progressive-blur-top {
+        background: linear-gradient(
+          to bottom,
+          #000000 0%,
+          rgba(0, 0, 0, 0.94) 18%,
+          rgba(0, 0, 0, 0.62) 52%,
+          rgba(0, 0, 0, 0) 100%
+        );
+      }
+    }
+
+    html.dark .progressive-blur-top {
+      background: linear-gradient(
+        to bottom,
+        #000000 0%,
+        rgba(0, 0, 0, 0.94) 18%,
+        rgba(0, 0, 0, 0.62) 52%,
+        rgba(0, 0, 0, 0) 100%
+      );
+    }
+
+    @media (min-width: 1024px) {
+      .progressive-blur-top {
+        left: 18rem;
+      }
+    }
+
+    .progressive-blur-top > div {
+      position: absolute;
+      inset: 0;
+    }
+
+    .pt-layer-1 {
+      backdrop-filter: blur(1px);
+      -webkit-backdrop-filter: blur(1px);
+      mask-image: linear-gradient(to top, rgba(0,0,0,0) 0%, rgba(0,0,0,1) 25%, rgba(0,0,0,1) 100%);
+      -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,0) 0%, rgba(0,0,0,1) 25%, rgba(0,0,0,1) 100%);
+    }
+    .pt-layer-2 {
+      backdrop-filter: blur(2.5px);
+      -webkit-backdrop-filter: blur(2.5px);
+      mask-image: linear-gradient(to top, rgba(0,0,0,0) 25%, rgba(0,0,0,1) 55%, rgba(0,0,0,1) 100%);
+      -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,0) 25%, rgba(0,0,0,1) 55%, rgba(0,0,0,1) 100%);
+    }
+    .pt-layer-3 {
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      mask-image: linear-gradient(to top, rgba(0,0,0,0) 50%, rgba(0,0,0,1) 80%, rgba(0,0,0,1) 100%);
+      -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,0) 50%, rgba(0,0,0,1) 80%, rgba(0,0,0,1) 100%);
+    }
+    .pt-layer-4 {
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      mask-image: linear-gradient(to top, rgba(0,0,0,0) 72%, rgba(0,0,0,1) 100%);
+      -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,0) 72%, rgba(0,0,0,1) 100%);
+      background: linear-gradient(to top, transparent 30%, #ffffff 100%);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not(.light) .pt-layer-4 {
+        background: linear-gradient(to top, transparent 30%, #000000 100%);
+      }
+    }
+
+    html.dark .pt-layer-4 {
+      background: linear-gradient(to top, transparent 30%, #000000 100%);
     }
 
     @media (min-width: 1024px) {
